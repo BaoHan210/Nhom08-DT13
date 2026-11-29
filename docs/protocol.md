@@ -398,7 +398,7 @@ sequenceDiagram
 |---|---|---|
 | Relay Server | Phan Thị Bảo Hân | TCP Socket, quản lý kết nối, định tuyến và chuyển tiếp dữ liệu |
 | ECDH và fingerprint | Nguyễn Thị Ngọc Bình | Sinh cặp khóa ECDH, trao đổi khóa công khai, tính toán bí mật chung và xác thực fingerprint |
-| AES-GCM và định dạng dữ liệu | Lê Thị A Na | Dẫn xuất hoặc tiếp nhận khóa phiên theo quy ước tích hợp, mã hóa, giải mã và đóng gói thông điệp |
+| AES-GCM và định dạng dữ liệu | Lê Thị A Na | Tiếp nhận khóa phiên từ module ECDH/HKDF; triển khai mã hóa, giải mã AES-GCM và đóng gói thông điệp |
 | Client và giao diện | Nguyễn Thị Trinh | Xây dựng giao diện Tkinter, kết nối client, gửi nhận dữ liệu và hiển thị tin nhắn |
 
 Các tệp triển khai dự kiến:

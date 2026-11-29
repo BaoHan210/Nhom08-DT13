@@ -181,6 +181,8 @@ Sau khi push nhánh lên GitHub:
 - Sau khi merge, thành viên cập nhật nhánh làm việc từ `main` trước khi bắt đầu nhiệm vụ tiếp theo.
 - Chỉ đóng Issue khi các tiêu chí hoàn thành của Issue đã được đáp ứng.
 
+Các quy tắc trên được nhóm thống nhất thực hiện trong quá trình phát triển; nhóm trưởng chịu trách nhiệm theo dõi và kiểm soát việc tuân thủ quy trình Pull Request.
+
 ## 8. Quy tắc bảo mật khi làm việc với repository
 
 - Không commit private key, khóa phiên, mật khẩu, token, thông tin xác thực hoặc dữ liệu bí mật thật.
@@ -200,3 +202,9 @@ Sau khi push nhánh lên GitHub:
 ## 10. Trạng thái phát triển
 
 Repository hiện là nền tảng tổ chức mã nguồn và phối hợp nhóm. Các module sẽ được triển khai theo Issues và phân công tại mục 5. Hướng dẫn chạy ứng dụng hoàn chỉnh sẽ được cập nhật sau khi nhóm tích hợp xong Client, Relay Server và các module mật mã.
+
+### 10.1. Chạy chương trình
+
+Hiện tại repository đang trong giai đoạn phát triển các module. Chưa có phiên bản ứng dụng hoàn chỉnh để chạy thử.
+
+Sau khi tích hợp xong, nhóm sẽ cập nhật hướng dẫn khởi chạy Relay Server và Client tại mục này.

@@ -221,3 +221,29 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# DT13 project-specific: secrets and cryptographic key material
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+private_keys/
+data/demo_keys/*
+!data/demo_keys/README.txt
+
+# Local runtime data
+*.log
+*.sqlite
+*.db
+.DS_Store
+Thumbs.db
+
+# IDE settings (keep these local unless the team explicitly agrees otherwise)
+.idea/
+.vscode/

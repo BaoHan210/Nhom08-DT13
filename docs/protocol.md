@@ -171,9 +171,60 @@ Các loại thông điệp được sử dụng:
 
 | Loại thông điệp | Giá trị `type` | Mục đích |
 |---|---|---|
+| Đăng ký Client | `register` | Client gửi mã định danh khi kết nối đến Relay Server |
+| Xác nhận đăng ký | `registered` | Server phản hồi khi Client đăng ký thành công |
 | Trao đổi khóa | `key_exchange` | Gửi khóa công khai ECDH |
 | Tin nhắn mã hóa | `message` | Gửi nội dung đã mã hóa AES-GCM |
 | Thông báo lỗi | `error` | Thông báo lỗi trong quá trình giao tiếp |
+
+
+### Quy ước đăng ký Client
+
+Khi kết nối TCP đến Relay Server, mỗi Client phải gửi thông điệp đăng ký trước khi thực hiện trao đổi khóa hoặc gửi tin nhắn.
+
+Ví dụ thông điệp đăng ký từ Client A:
+
+```json
+{
+  "type": "register",
+  "client_id": "A"
+}
+```
+
+Trong đó:
+
+- `type`: Loại thông điệp, có giá trị `register`.
+- `client_id`: Mã định danh Client, chỉ chấp nhận `A` hoặc `B`.
+
+Nếu đăng ký thành công, Relay Server phản hồi:
+
+```json
+{
+  "type": "registered",
+  "client_id": "A"
+}
+```
+
+Trong đó:
+
+- `type`: Loại thông điệp phản hồi, có giá trị `registered`.
+- `client_id`: Mã định danh Client đã được đăng ký thành công.
+
+Quy tắc đăng ký:
+
+- Mỗi mã định danh chỉ được gắn với một kết nối đang hoạt động tại cùng thời điểm.
+- Client chỉ được gửi thông điệp `key_exchange` và `message` sau khi nhận được phản hồi `registered`.
+- Client chưa đăng ký hoặc đăng ký không thành công không được phép gửi dữ liệu trao đổi khóa và tin nhắn.
+- Khi Client ngắt kết nối, Relay Server phải xóa thông tin đăng ký tương ứng.
+- `client_id` chỉ phục vụ định tuyến, không được xem là cơ chế xác thực danh tính người dùng.
+
+
+Khi đăng ký không thành công:
+
+- Nếu `client_id` không thuộc danh sách `A` hoặc `B`, Server gửi lỗi `INVALID_CLIENT_ID`.
+- Nếu `client_id` đã được một kết nối khác sử dụng, Server gửi lỗi `CLIENT_ID_IN_USE`.
+- Nếu Client gửi dữ liệu trước khi đăng ký thành công, Server gửi lỗi `NOT_REGISTERED`.
+- Sau khi gửi thông báo lỗi đăng ký, Server đóng kết nối tương ứng để tránh tiếp tục xử lý dữ liệu từ Client không hợp lệ.
 
 Fingerprint không được định nghĩa là một loại thông điệp để Relay Server chuyển tiếp. Việc xác thực fingerprint được thực hiện qua kênh độc lập.
 
@@ -198,6 +249,24 @@ Trong đó:
 - `public_key`: Khóa công khai ECDH đã được tuần tự hóa theo định dạng X9.62 Uncompressed Point và mã hóa Base64.
 
 Relay Server chỉ sử dụng `sender` và `receiver` để chuyển tiếp khóa công khai đến đúng client đích.
+
+
+### Quy tắc kiểm tra và định tuyến thông điệp
+
+Khi tiếp nhận thông điệp từ Client đã đăng ký, Relay Server thực hiện các bước kiểm tra và định tuyến sau:
+
+1. Kiểm tra loại thông điệp có thuộc danh sách được hỗ trợ hay không.
+2. Kiểm tra trường `sender` có trùng với `client_id` đã đăng ký của kết nối gửi hay không.
+3. Kiểm tra trường `receiver` có phải là mã định danh Client hợp lệ (`A` hoặc `B`) hay không.
+4. Kiểm tra Client nhận đang có kết nối hoạt động trên Relay Server hay không.
+5. Nếu các điều kiện hợp lệ, Server chuyển tiếp nguyên payload nhận được đến Client đích, không giải mã hoặc thay đổi nội dung dữ liệu.
+6. Nếu dữ liệu không hợp lệ hoặc không tìm thấy Client nhận, Server gửi thông báo lỗi phù hợp cho Client gửi.
+
+Các nguyên tắc bổ sung:
+
+- Client chưa đăng ký không được phép gửi thông điệp trao đổi khóa hoặc tin nhắn.
+- Server không chấp nhận thông điệp có `sender` không khớp với `client_id` đã đăng ký.
+- Server chỉ xử lý thông tin định tuyến và cấu trúc thông điệp cần thiết, không xử lý nội dung bản mã.
 
 ### 5.3. Thông điệp chứa tin nhắn đã mã hóa
 
@@ -260,11 +329,17 @@ Một số mã lỗi có thể sử dụng:
 
 | Mã lỗi | Ý nghĩa |
 |---|---|
-| `RECIPIENT_NOT_FOUND` | Không tìm thấy người nhận |
+| `INVALID_CLIENT_ID` | Mã định danh Client không hợp lệ |
+| `CLIENT_ID_IN_USE` | Mã định danh đã có kết nối đang sử dụng |
+| `NOT_REGISTERED` | Client chưa đăng ký nhưng đã gửi dữ liệu |
+| `SENDER_MISMATCH` | Trường `sender` không khớp với Client đã đăng ký |
+| `RECIPIENT_NOT_FOUND` | Không tìm thấy Client nhận đang kết nối |
 | `INVALID_MESSAGE` | Thông điệp không hợp lệ |
 | `INVALID_PACKET_SIZE` | Kích thước gói tin không hợp lệ |
 | `CONNECTION_ERROR` | Lỗi kết nối |
-| `DECRYPTION_FAILED` | Giải mã hoặc xác thực AES-GCM thất bại |
+| `DECRYPTION_FAILED` | Giải mã hoặc xác thực AES-GCM thất bại tại Client nhận |
+
+Relay Server chỉ sử dụng các mã lỗi liên quan đến đăng ký, kiểm tra thông điệp, định tuyến và kết nối. Mã lỗi `DECRYPTION_FAILED` chỉ được sử dụng ở phía Client nhận khi quá trình giải mã hoặc xác thực AES-GCM thất bại, không thuộc phạm vi xử lý của Relay Server.
 
 Thông điệp lỗi không được chứa khóa riêng, khóa phiên hoặc nội dung tin nhắn ở dạng văn bản rõ.
 

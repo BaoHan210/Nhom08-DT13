@@ -16,20 +16,21 @@ from queue import Queue, Empty
 
 class ChatInterface:
     def __init__(self, root, on_connect=None, on_disconnect=None,
-                 on_verify=None, on_send=None):
+             on_verify=None, on_send=None, on_close=None):
         self.root = root
         self.on_connect = on_connect
         self.on_disconnect = on_disconnect
         self.on_verify = on_verify
         self.on_send = on_send
+        self.on_close = on_close
         self.state = 'disconnected'
         self.local_fp = ''
         self.peer_fp = ''
         self.events = Queue()
 
         root.title('ĐT13 | Secure Chat')
-        root.geometry('780x790')
-        root.minsize(650, 680)
+        root.geometry('950x850')
+        root.minsize(850, 750)
         root.configure(bg='#f1f5f9')
         root.protocol('WM_DELETE_WINDOW', self._close)
 
@@ -39,8 +40,10 @@ class ChatInterface:
         self.status = tk.StringVar(value='Chưa kết nối')
         self.local_display = tk.StringVar(value='Chưa tạo khóa')
         self.peer_display = tk.StringVar(value='Chưa nhận khóa công khai')
+        self.expected_fingerprint = tk.StringVar()
         self.message = tk.StringVar()
         self.security = tk.StringVar(value='Chưa thiết lập phiên bảo mật')
+        self.closing = False
         self._build()
         self._refresh()
         self._append('Hệ thống', 'Giao diện sẵn sàng. Chưa thiết lập phiên bảo mật.', 'system')
@@ -66,8 +69,37 @@ class ChatInterface:
         tk.Label(header, text='Ứng dụng chat mã hóa đầu cuối · Nhóm 08', bg='#173354',
                  fg='#dbeafe', font=('Segoe UI', 10)).pack(anchor='w')
 
-        body = ttk.Frame(self.root, padding=(15, 10))
-        body.pack(fill='both', expand=True)
+        # Vùng cuộn toàn bộ nội dung giao diện
+        main_container = ttk.Frame(self.root)
+        main_container.pack(fill='both', expand=True)
+
+        canvas = tk.Canvas(main_container, bg='#f1f5f9', highlightthickness=0)
+        scrollbar = ttk.Scrollbar(
+            main_container,
+            orient='vertical',
+            command=canvas.yview
+        )
+
+        canvas.pack(side='left', fill='both', expand=True)
+        scrollbar.pack(side='right', fill='y')
+
+        canvas.configure(yscrollcommand=scrollbar.set)
+
+        body = ttk.Frame(canvas, padding=(15, 10))
+        body_window = canvas.create_window(
+            (0, 0),
+            window=body,
+            anchor='nw'
+        )
+
+        def update_scroll_region(event):
+            canvas.configure(scrollregion=canvas.bbox('all'))
+
+        def update_body_width(event):
+            canvas.itemconfigure(body_window, width=event.width)
+
+        body.bind('<Configure>', update_scroll_region)
+        canvas.bind('<Configure>', update_body_width)
         body.columnconfigure(0, weight=1)
         body.rowconfigure(2, weight=1)
 
@@ -100,24 +132,39 @@ class ChatInterface:
         ttk.Label(fingerprint, text='Fingerprint của đối phương').grid(row=2, column=0, sticky='w')
         ttk.Entry(fingerprint, textvariable=self.peer_display, state='readonly',
                   font=('Consolas', 10)).grid(row=3, column=0, sticky='ew', pady=(2, 5))
-        ttk.Label(fingerprint, text='Đọc fingerprint của bạn cho đối phương qua kênh độc lập. So sánh fingerprint đối phương hiển thị ở đây với fingerprint họ cung cấp (không so hai ô với nhau).',
-                  foreground='#475569', wraplength=570).grid(row=4, column=0, sticky='w')
+        ttk.Label(
+            fingerprint,
+            text='Nhập fingerprint do đối phương cung cấp qua kênh độc lập. So sánh với fingerprint đối phương hiển thị phía trên.',
+            foreground='#475569',
+            wraplength=570
+        ).grid(row=4, column=0, sticky='w')
+
+        self.expected_entry = ttk.Entry(
+            fingerprint,
+            textvariable=self.expected_fingerprint,
+            font=('Consolas', 10),
+            state='normal'
+        )
+        self.expected_entry.grid(
+            row=5, column=0, sticky='ew', pady=(4, 5)
+        )
+
         actions = ttk.Frame(fingerprint)
-        actions.grid(row=5, column=0, sticky='ew', pady=(5, 0))
+        actions.grid(row=6, column=0, sticky='ew', pady=(5, 0))
         actions.columnconfigure((0, 1), weight=1)
         self.match_btn = ttk.Button(actions, text='Khớp fingerprint', command=lambda: self._verify(True))
         self.match_btn.grid(row=0, column=0, sticky='ew', padx=(0, 5))
         self.mismatch_btn = ttk.Button(actions, text='Không khớp', command=lambda: self._verify(False))
         self.mismatch_btn.grid(row=0, column=1, sticky='ew')
         self.security_label = ttk.Label(fingerprint, textvariable=self.security, foreground='#64748b', wraplength=570)
-        self.security_label.grid(row=6, column=0, sticky='w', pady=(5, 0))
+        self.security_label.grid(row=7, column=0, sticky='w', pady=(5, 0))
 
         chat = ttk.LabelFrame(body, text='03. Cuộc trò chuyện', padding=9)
         chat.grid(row=2, column=0, sticky='nsew')
         chat.columnconfigure(0, weight=1)
         chat.rowconfigure(0, weight=1)
         self.chat_log = tk.Text(chat, wrap='word', state='disabled', bg='white', fg='#1e293b',
-                                relief='flat', padx=10, pady=8, font=('Segoe UI', 11), height=7)
+                                relief='flat', padx=10, pady=8, font=('Segoe UI', 11), height=16)
         self.chat_log.grid(row=0, column=0, sticky='nsew')
         scroll = ttk.Scrollbar(chat, orient='vertical', command=self.chat_log.yview)
         scroll.grid(row=0, column=1, sticky='ns')
@@ -149,6 +196,9 @@ class ChatInterface:
         self.id_box.configure(state='readonly' if idle else 'disabled')
         self.match_btn.configure(state='normal' if verify else 'disabled')
         self.mismatch_btn.configure(state='normal' if verify else 'disabled')
+        self.expected_entry.configure(
+            state='normal' if verify else 'disabled'
+        )
         self.message_entry.configure(state='normal' if ready else 'disabled')
         self.send_btn.configure(state='normal' if ready else 'disabled')
 
@@ -192,30 +242,69 @@ class ChatInterface:
         else:
             try:
                 self.on_disconnect()
-            except Exception:
+            except Exception as exc:
                 self.state = 'blocked'
-                self.status.set('Chưa xác nhận đóng kết nối; hãy thử lại.')
+                self.security.set('Lỗi xác thực - phiên bị khóa')
                 self._refresh()
-                self.show_error('Không thể yêu cầu đóng kết nối.')
+                self.show_error(f'Không thể xử lý xác thực: {exc}')
 
     def _verify(self, matched):
         if self.state != 'verify' or not self.local_fp or not self.peer_fp:
             return
-        if matched and not messagebox.askyesno('Xác thực fingerprint',
-                'Fingerprint đối phương ở cửa sổ này có khớp với fingerprint họ cung cấp qua cuộc gọi hoặc gặp trực tiếp không?'):
-            return
+
         if self.on_verify is None:
             self.show_error('Chưa tích hợp xử lý xác thực fingerprint.')
             return
-        self.state = 'deriving' if matched else 'blocked'
-        self.security.set('Đang thiết lập khóa phiên...' if matched else 'Fingerprint không khớp - phiên bị từ chối')
-        self.security_label.configure(foreground='#475569' if matched else '#b91c1c')
-        self._refresh()
+
         if not matched:
-            self._append('Hệ thống', 'Fingerprint không khớp. Dừng thiết lập phiên.', 'error')
-            messagebox.showwarning('Xác thực thất bại', 'Fingerprint không khớp. Phiên bảo mật bị từ chối.')
+            self.state = 'blocked'
+            self.security.set('Fingerprint không khớp - phiên bị từ chối')
+            self.security_label.configure(foreground='#b91c1c')
+            self._refresh()
+            self._append(
+                'Hệ thống',
+                'Fingerprint không khớp. Dừng thiết lập phiên.',
+                'error'
+            )
+            messagebox.showwarning(
+                'Xác thực thất bại',
+                'Fingerprint không khớp. Phiên bảo mật bị từ chối.'
+            )
+            try:
+                self.on_verify(None)
+            except Exception:
+                self.show_error('Không thể xử lý xác thực.')
+            return
+
+        expected = self.expected_fingerprint.get().strip()
+
         try:
-            self.on_verify(matched)
+            raw = re.sub(r'[ :\-\s]', '', expected)
+            if not re.fullmatch(r'[0-9a-fA-F]{64}', raw):
+                raise ValueError
+
+            expected = ' '.join(
+                raw[i:i+4].upper() for i in range(0, 64, 4)
+            )
+
+            if not messagebox.askyesno(
+                'Xác thực fingerprint',
+                'Bạn đã đối chiếu fingerprint đối phương nhập vào với fingerprint hiển thị và xác nhận chúng trùng khớp?'
+            ):
+                return
+
+            self.state = 'deriving'
+            self.security.set('Đang thiết lập khóa phiên...')
+            self.security_label.configure(foreground='#475569')
+            self._refresh()
+
+            self.on_verify(expected)
+
+        except ValueError:
+            messagebox.showwarning(
+                'Fingerprint không hợp lệ',
+                'Fingerprint phải gồm đúng 64 ký tự hexadecimal.'
+            )
         except Exception:
             self.state = 'blocked'
             self.security.set('Lỗi xác thực - phiên bị khóa')
@@ -243,13 +332,22 @@ class ChatInterface:
         self.events.put((method, args))
 
     def _poll_events(self):
+        if self.closing:
+            return
+
         for _ in range(100):
             try:
                 method, args = self.events.get_nowait()
             except Empty:
                 break
-            method(*args)
-        self.root.after(50, self._poll_events)
+
+            if self.closing:
+                return
+
+            getattr(self, method)(*args)
+
+        if not self.closing:
+            self.root.after(50, self._poll_events)
 
     def set_registered(self):
         """Chỉ gọi sau khi nhận được phản hồi registered hợp lệ."""
@@ -321,6 +419,7 @@ class ChatInterface:
     def set_disconnected(self, reason='Đã ngắt kết nối'):
         self.state = 'disconnected'
         self.local_fp = self.peer_fp = ''
+        self.expected_fingerprint.set('')
         self.local_display.set('Chưa tạo khóa')
         self.peer_display.set('Chưa nhận khóa công khai')
         self.message.set('')
@@ -332,11 +431,23 @@ class ChatInterface:
         self._refresh()
 
     def _close(self):
+        if self.closing:
+            return
+
+        self.closing = True
+
+        if self.on_close:
+            try:
+                self.on_close()
+            except Exception:
+                pass
+
         if self.state not in ('disconnected', 'closing') and self.on_disconnect:
             try:
                 self.on_disconnect()
             except Exception:
                 pass
+
         self.root.destroy()
 
 

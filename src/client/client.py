@@ -1,7 +1,7 @@
 """ĐT13 - Nguyễn Thị Trinh: Client kết nối TCP với Relay Server.
 
 Module truyền tải độc lập theo docs/protocol.md mục 5, 6.
-CV10 bổ sung SecureChatClient; chưa nối với giao diện Tkinter.
+CV10 bổ sung SecureChatClient; CV17 nhận diện nonce đã xử lý.
 """
 
 import argparse
@@ -209,6 +209,8 @@ class SecureChatClient(ChatClient):
         self._peer_public_key = None
         self._session_key = None
         self._public_key_sent = False
+        # Chỉ lưu nonce của bản mã đã xác thực trong phiên hiện tại.
+        self._received_nonces: set[bytes] = set()
 
     def connect(self):
         with self._state_lock:
@@ -332,6 +334,16 @@ class SecureChatClient(ChatClient):
             except (EncryptionError, MessageFormatError) as exc:
                 raise ClientError("Xác thực AES-GCM thất bại; từ chối tin nhắn.",
                                   "DECRYPTION_FAILED") from exc
+            # CV17: kiểm tra sau xác thực để gói lỗi không làm bẩn bộ nhớ nonce.
+            # Khóa trạng thái bao quanh cả kiểm tra và thêm nonce.
+            if nonce in self._received_nonces:
+                return {'type': 'replay_rejected'}
+            # Giới hạn bộ nhớ, không loại bỏ nonce cũ khi phiên còn hoạt động.
+            if len(self._received_nonces) >= 100_000:
+                self.disconnect()
+                raise ClientError("Phiên đã đạt giới hạn nhận; hãy kết nối lại.",
+                                  "SESSION_LIMIT")
+            self._received_nonces.add(nonce)
             # Đây là sự kiện trong Client, không phải JSON truyền qua Server.
             return {'type': 'message', 'sender': self.peer_id, 'plaintext': plaintext}
 
@@ -372,6 +384,8 @@ def secure_demo(args):
                     break
                 if event['type'] == 'message':
                     print(f"{event['sender']}: {event['plaintext']}")
+                elif event['type'] == 'replay_rejected':
+                    print("Đã từ chối tin nhắn trùng lặp (replay).")
                 elif event['type'] == 'error':
                     print("Relay Server báo lỗi:", event['code'])
     finally:

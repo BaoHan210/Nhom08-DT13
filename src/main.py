@@ -85,6 +85,8 @@ class ChatController:
                         'show_error',
                         event.get('message', 'Lỗi từ Relay Server.'),
                     )
+                    client.disconnect()
+                    self.ui.post('set_disconnected', 'Trao đổi khóa thất bại. Hãy kết nối lại.')
                     return
 
         except ClientError as exc:
@@ -125,7 +127,7 @@ class ChatController:
             # Bắt đầu luồng nhận.
             self.receive_thread = threading.Thread(
                 target=self._receive_worker,
-                args=(client,),
+                args=(client, self.send_queue),
                 daemon=True,
             )
             self.receive_thread.start()
@@ -146,7 +148,7 @@ class ChatController:
             client.disconnect()
             raise
 
-    def _receive_worker(self, client):
+    def _receive_worker(self, client, send_queue):
         """Nhận và giải mã tin nhắn trên luồng nền."""
 
         try:
@@ -167,11 +169,19 @@ class ChatController:
                         event['plaintext'],
                     )
 
+                elif event['type'] == 'replay_rejected':
+                    # Cảnh báo cục bộ, không hiển thị lại plaintext và không ngắt phiên.
+                    self.ui.post('show_error', 'Đã từ chối tin nhắn trùng lặp (replay).')
+
                 elif event['type'] == 'error':
                     self.ui.post(
                         'show_error',
                         event.get('message', 'Lỗi nhận dữ liệu.'),
                     )
+                    if not client.is_connected or not client.session_ready:
+                        send_queue.put(None)
+                        self.ui.post('set_disconnected', 'Phiên bảo mật đã kết thúc.')
+                        return
 
         except ClientError as exc:
             self.ui.post('show_error', str(exc))

@@ -169,6 +169,10 @@ class ChatController:
                         event['plaintext'],
                     )
 
+                elif event['type'] == 'replay_rejected':
+                    # Cảnh báo cục bộ, không hiển thị lại plaintext và không ngắt phiên.
+                    self.ui.post('show_error', 'Đã từ chối tin nhắn trùng lặp (replay).')
+
                 elif event['type'] == 'error':
                     self.ui.post(
                         'show_error',

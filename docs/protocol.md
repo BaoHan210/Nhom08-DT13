@@ -34,7 +34,7 @@ Các trường `sender` và `receiver` được sử dụng làm thông tin đ�
 ### 3.1. Kết nối đến Relay Server
 
 1. Client A và Client B khởi tạo kết nối TCP đến Relay Server.
-2. Mỗi client gửi thông tin định danh để server xác định kết nối và người nhận tương ứng.
+2. Mỗi Client gửi mã định danh (`client_id`) để Server quản lý kết nối và phục vụ định tuyến đến Client nhận tương ứng.
 3. Server quản lý các kết nối đang hoạt động.
 4. Khi nhận được thông điệp, server sử dụng thông tin định tuyến để xác định client đích và chuyển tiếp dữ liệu.
 
@@ -140,18 +140,22 @@ Khi nhận được thông điệp:
 
 Relay Server chỉ đảm nhiệm chức năng truyền dữ liệu giữa hai client.
 
-### 4.3. Phía người nhận
+### 4.3. Client B nhận thông điệp
 
-Khi Client B nhận được thông điệp:
+Khi Client B nhận được thông điệp từ Relay Server, hệ thống thực hiện các bước sau:
 
-1. Client B tiếp nhận dữ liệu từ Relay Server.
-2. Client B kiểm tra cấu trúc và phân tích thông điệp JSON.
-3. Client B kiểm tra loại thông điệp và thông tin định tuyến.
-4. Client B giải mã Base64 để lấy nonce và dữ liệu ciphertext kết hợp authentication tag.
-5. Client B sử dụng khóa phiên tương ứng để giải mã bằng AES-256-GCM.
-6. AES-GCM kiểm tra tính toàn vẹn và tính xác thực của dữ liệu.
-7. Nếu xác thực thành công, nội dung tin nhắn được hiển thị trên giao diện Tkinter.
-8. Nếu xác thực thất bại, client từ chối dữ liệu và thông báo lỗi, không hiển thị nội dung chưa được xác thực.
+1. Client B nhận dữ liệu được chuyển tiếp từ Relay Server.
+2. Client phân tích dữ liệu JSON và kiểm tra cấu trúc thông điệp.
+3. Client kiểm tra loại thông điệp và thông tin định tuyến gồm `sender`, `receiver`.
+4. Client giải mã Base64 để lấy nonce và dữ liệu ciphertext kết hợp authentication tag.
+5. Client sử dụng khóa phiên tương ứng để giải mã thông điệp bằng AES-256-GCM.
+6. AES-GCM thực hiện kiểm tra tính toàn vẹn và tính xác thực của dữ liệu.
+7. Nếu xác thực AES-GCM thất bại, Client từ chối thông điệp, không hiển thị nội dung và không cập nhật tập nonce.
+8. Nếu xác thực AES-GCM thành công, Client kiểm tra nonce trong tập `_received_nonces` được lưu trong bộ nhớ của phiên kết nối hiện tại.
+9. Nếu nonce đã tồn tại trong tập `_received_nonces`, Client từ chối thông điệp và trả về sự kiện `replay_rejected`, không hiển thị lại nội dung.
+10. Nếu nonce chưa tồn tại, Client thêm nonce vào tập `_received_nonces` trước khi trả về nội dung tin nhắn để hiển thị trên giao diện Tkinter.
+
+Cơ chế kiểm tra nonce giúp phát hiện thông điệp bị phát lại trong phạm vi phiên kết nối hiện tại.
 
 ## 5. Định dạng thông điệp
 
@@ -406,6 +410,14 @@ Quy tắc xử lý:
 
 Các quy tắc này được áp dụng thống nhất cho Client và Relay Server.
 
+### Giới hạn bảo mật của kết nối TCP
+
+Trong phiên bản hiện tại, hệ thống sử dụng TCP Socket để truyền dữ liệu giữa Client và Relay Server nhưng chưa tích hợp TLS để bảo vệ tầng truyền tải.
+
+Cơ chế mã hóa đầu cuối AES-256-GCM chỉ bảo vệ nội dung tin nhắn, không mã hóa toàn bộ dữ liệu trao đổi qua TCP. Vì vậy, các thông tin như địa chỉ IP, cổng kết nối, metadata định tuyến (`sender`, `receiver`, `type`) và khóa công khai ECDH trong quá trình thiết lập phiên vẫn có thể bị quan sát khi đối tượng có khả năng thu thập lưu lượng mạng.
+
+Do đó, không thể khẳng định toàn bộ lưu lượng mạng của hệ thống đã được mã hóa. Việc tích hợp TLS là hướng cải tiến nhằm tăng cường bảo mật cho kết nối giữa Client và Relay Server.
+
 ## 7. Các nguyên tắc bảo mật
 
 Hệ thống phải tuân thủ các nguyên tắc bảo mật sau:
@@ -421,7 +433,11 @@ Hệ thống phải tuân thủ các nguyên tắc bảo mật sau:
 9. **Giới hạn trách nhiệm server:** Relay Server chỉ thực hiện định tuyến và chuyển tiếp dữ liệu, không giải mã hoặc xử lý nội dung tin nhắn ở dạng văn bản rõ.
 10. **Sử dụng thư viện an toàn:** Triển khai các thuật toán mật mã thông qua thư viện `cryptography`, không tự xây dựng thuật toán mật mã.
 
-Trong phạm vi đề tài, chức năng chống phát lại tin nhắn (Replay Attack Protection) được xem là phần mở rộng nếu nhóm có đủ thời gian triển khai.
+**Cơ chế chống phát lại thông điệp (Replay Attack Protection):**
+
+Hệ thống đã triển khai cơ chế chống phát lại thông điệp theo CV17 tại Client nhận. Sau khi xác thực dữ liệu bằng AES-256-GCM thành công, Client kiểm tra nonce trong tập `_received_nonces` được lưu trong bộ nhớ của phiên kết nối hiện tại. Nếu nonce đã tồn tại, thông điệp bị từ chối và không hiển thị lại nội dung. Nếu nonce chưa tồn tại, Client thêm nonce vào tập đã xử lý trước khi trả về nội dung tin nhắn.
+
+Tập nonce được khởi tạo lại khi thiết lập kết nối mới và được xóa khi ngắt kết nối. Vì vậy, cơ chế này chỉ phát hiện thông điệp phát lại trong phạm vi phiên kết nối hiện tại, không duy trì lịch sử chống phát lại lâu dài qua nhiều phiên. Khi tập nonce đạt giới hạn 100.000 phần tử, Client chủ động ngắt kết nối và yêu cầu thiết lập lại phiên thay vì xóa các nonce cũ.
 
 ## 8. Sơ đồ trình tự giao tiếp
 

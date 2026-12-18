@@ -67,6 +67,17 @@ def validate_client_id(client_id: str) -> None:
         )
 
 
+def build_message_aad(sender: str, receiver: str) -> bytes:
+    """Biểu diễn chuẩn AAD; không thay thế kiểm tra định tuyến của Client/Relay.
+
+    Không đưa AAD thành trường mới trong JSON.
+    Thứ tự sender, receiver phải được giữ nguyên ở cả hai đầu.
+    """
+    validate_client_id(sender)
+    validate_client_id(receiver)
+    return f"dt13-message-v1|{sender}|{receiver}".encode("ascii")
+
+
 # 4. Kiểm tra cấu trúc thông điệp
 def validate_message(message: dict) -> None:
     if not isinstance(message, dict):

@@ -1,6 +1,18 @@
 # ĐT13 – Ứng dụng chat mã hóa đầu cuối
 
-Ứng dụng chat mã hóa đầu cuối (End-to-End Encryption - E2EE) được xây dựng bằng Python và Tkinter. Hai client trao đổi tin nhắn thông qua Relay Server sử dụng TCP Socket; nội dung tin nhắn được mã hóa bằng AES-256-GCM trước khi gửi và chỉ được giải mã tại client nhận.
+| Thành phần | Công nghệ |
+|---|---|
+| Ngôn ngữ | Python |
+| Giao diện | Tkinter |
+| Giao tiếp mạng | TCP Socket kết hợp TLS 1.2 trở lên |
+| Trao đổi khóa | ECDH – SECP256R1 (P-256) |
+| Xác thực khóa công khai | SHA-256 fingerprint |
+| Dẫn xuất khóa phiên | HKDF-SHA256 |
+| Mã hóa tin nhắn | AES-256-GCM |
+| Bảo mật tầng truyền tải | TLS, xác minh chứng chỉ và hostname Server |
+| Thư viện mật mã | `cryptography` |
+| Phân tích lưu lượng mạng | Wireshark |
+| Quản lý mã nguồn | Git và GitHub |
 
 ## 1. Mục tiêu
 
@@ -148,22 +160,40 @@ Trong đó:
 - `cryptography`: thư viện hỗ trợ các thuật toán mật mã.
 - `pytest`: framework hỗ trợ thực thi kiểm thử.
 
+
+### 6.5. Tạo chứng chỉ TLS cho Relay Server
+
+Trước khi khởi chạy ứng dụng, cần tạo cặp chứng chỉ và khóa riêng TLS dùng cho môi trường phát triển:
+
+```bash
+python scripts/generate_dev_cert.py
+```
+
+Sau khi chạy thành công, hệ thống tạo:
+
+- `certs/server.crt`: chứng chỉ công khai, được Client sử dụng để xác minh Relay Server.
+- `certs/server.key`: khóa riêng của Relay Server, không được chia sẻ hoặc đưa lên Git.
+
+Tệp `certs/server.key` được loại khỏi repository thông qua `.gitignore`. Vì vậy, mỗi máy clone dự án cần tự tạo cặp chứng chỉ và khóa riêng tương ứng.
+
+**Lưu ý:** Chứng chỉ tự ký chỉ phục vụ môi trường phát triển và kiểm thử của đồ án, không sử dụng thay cho chứng chỉ CA đáng tin cậy trong môi trường production.
+
 ## 7. Khởi chạy ứng dụng
 
 Ứng dụng gồm một Relay Server và hai Client. Relay Server tiếp nhận kết nối TCP và chuyển tiếp dữ liệu giữa Client A và Client B.
 
+
 ### 7.1. Khởi chạy Relay Server
 
-Mở terminal thứ nhất tại thư mục gốc repository, kích hoạt môi trường ảo nếu cần, sau đó chạy:
+Trước khi chạy Server, bảo đảm đã thực hiện bước tạo chứng chỉ TLS tại mục 6.5.
+
+Mở terminal thứ nhất tại thư mục gốc repository và chạy:
 
 ```bash
 python -m src.server.server
 ```
 
-Server mặc định lắng nghe tại:
-
-- Địa chỉ: `0.0.0.0`
-- Cổng: `5000`
+Server sử dụng TLS 1.2 trở lên, lắng nghe tại địa chỉ `0.0.0.0` và cổng `5000`.
 
 Giữ terminal này hoạt động trong suốt quá trình sử dụng ứng dụng.
 
@@ -218,16 +248,22 @@ Việc đối chiếu fingerprint qua kênh độc lập giúp người dùng ph
 - Đóng cửa sổ Client để ngắt kết nối.
 - Nhấn `Ctrl + C` tại terminal đang chạy Relay Server để dừng Server.
 
+
 ### 7.6. Lưu ý khi chạy
 
 - Relay Server phải được khởi chạy trước hai Client.
 - Hai Client phải sử dụng cùng địa chỉ và cổng của Relay Server.
 - Mỗi định danh A/B chỉ được sử dụng bởi một kết nối tại cùng thời điểm.
 - Khi chạy hai Client trên cùng một máy với Relay Server, sử dụng địa chỉ `127.0.0.1` và cổng `5000`.
-- Nếu chạy trên hai máy khác nhau, Client cần nhập địa chỉ IP nội bộ (LAN) của máy đang chạy Relay Server thay cho `127.0.0.1`.
-- Khi chạy trên nhiều máy, cần bảo đảm các máy Client có thể truy cập máy Server qua mạng và firewall trên máy Server cho phép kết nối TCP đến cổng `5000`.
-- Firewall hoặc phần mềm bảo mật trên máy Client cũng cần cho phép ứng dụng Python thực hiện kết nối mạng.
-- Ứng dụng hiện sử dụng TCP thông thường, chưa thiết lập TLS. Nội dung tin nhắn được bảo vệ bằng mã hóa đầu cuối AES-GCM nhưng không nên xem toàn bộ metadata mạng là bí mật.
+- Khi chạy trên nhiều máy, Client cần sử dụng địa chỉ IP LAN của máy chạy Relay Server. Chứng chỉ TLS phải có SAN tương ứng với địa chỉ IP mà Client sử dụng để kết nối.
+- Firewall trên máy Server cần cho phép kết nối đến cổng `5000`.
+
+Hệ thống sử dụng hai lớp bảo vệ độc lập:
+
+- **E2EE:** AES-256-GCM mã hóa nội dung tin nhắn tại Client gửi và giải mã tại Client nhận. Relay Server không nắm giữ khóa phiên.
+- **TLS:** Bảo vệ kết nối giữa từng Client và Relay Server, đồng thời hỗ trợ Client xác minh chứng chỉ và hostname của Server.
+
+TLS không thay thế E2EE. Relay Server kết thúc kết nối TLS nhưng vẫn chỉ nhận được nội dung tin nhắn đã mã hóa bằng AES-GCM.
 
 ## 8. Quy trình Git và Pull Request
 

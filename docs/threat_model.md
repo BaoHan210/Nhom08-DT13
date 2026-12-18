@@ -4,12 +4,12 @@
 
 ### 1.1. Tổng quan hệ thống
 
-DT13 là ứng dụng trò chuyện mã hóa đầu cuối (End-to-End Encryption – E2EE), cho phép hai Client A và Client B trao đổi tin nhắn thông qua Relay Server. Hệ thống được xây dựng bằng Python, sử dụng TCP Socket để thiết lập kết nối và truyền tải dữ liệu. Dự án có thành phần giao diện Tkinter phục vụ hoạt động tương tác; chức năng chat E2EE qua TCP được thực hiện thông qua chương trình Client bảo mật.
+DT13 là ứng dụng trò chuyện mã hóa đầu cuối (End-to-End Encryption – E2EE), cho phép hai Client A và Client B trao đổi tin nhắn thông qua Relay Server. Kết nối giữa mỗi Client và Relay Server được bảo vệ bằng TLS 1.2 trở lên. Bên cạnh đó, nội dung tin nhắn được mã hóa độc lập tại Client gửi bằng AES-256-GCM và chỉ được giải mã tại Client nhận.
 
 Kiến trúc hệ thống gồm ba thành phần chính:
 
 - **Client A và Client B:** Thực hiện kết nối đến Relay Server, trao đổi khóa công khai bằng cơ chế ECDH trên đường cong SECP256R1, đối chiếu fingerprint SHA-256 thông qua kênh độc lập, dẫn xuất khóa phiên bằng HKDF-SHA256 và mã hóa, giải mã tin nhắn bằng AES-256-GCM. Khóa riêng, bí mật chung và khóa phiên được xử lý tại phía Client.
-- **Relay Server:** Tiếp nhận kết nối, quản lý đăng ký Client A và Client B, kiểm tra cấu trúc và thông tin định tuyến của thông điệp, sau đó chuyển tiếp dữ liệu đến Client nhận. Relay Server không nắm giữ khóa phiên, không thực hiện giải mã nội dung tin nhắn và không lưu trữ nội dung tin nhắn thành lịch sử lâu dài.
+- **Relay Server:** Tiếp nhận kết nối TLS từ Client, quản lý đăng ký Client A và Client B, kiểm tra cấu trúc và thông tin định tuyến của thông điệp, sau đó chuyển tiếp dữ liệu đến Client nhận. Relay Server kết thúc kết nối TLS nhưng không nắm giữ khóa phiên E2EE và không giải mã nội dung tin nhắn.
 - **Kênh trao đổi fingerprint độc lập:** Được sử dụng để hai Client đối chiếu fingerprint của khóa công khai nhằm phát hiện nguy cơ giả mạo khóa trong quá trình trao đổi khóa qua Relay Server.
 
 Quá trình thiết lập phiên bảo mật được thực hiện thông qua cơ chế trao đổi khóa ECDH. Mỗi Client tạo cặp khóa riêng và khóa công khai, sau đó trao đổi khóa công khai thông qua Relay Server. Người dùng cần đối chiếu fingerprint SHA-256 của khóa công khai đối phương qua một kênh độc lập. Sau khi xác minh thành công, hai Client sử dụng bí mật chung ECDH để dẫn xuất khóa phiên bằng HKDF-SHA256.
@@ -640,11 +640,31 @@ Dựa trên các mối đe dọa đã phân tích, DT13 sử dụng các cơ ch�
 | 8 | Thay đổi thông tin định tuyến hoặc chuyển hướng thông điệp | Relay Server kiểm tra người gửi, người nhận và loại thông điệp trước khi chuyển tiếp. Client kiểm tra dữ liệu nhận được theo cấu trúc quy định. | Các trường định tuyến đã được xác thực toàn vẹn bằng AAD của AES-GCM tại Client nhận. Tuy nhiên, Relay Server vẫn có thể từ chối chuyển tiếp, làm gián đoạn kết nối hoặc quan sát metadata. |
 | 9 | Tấn công từ chối dịch vụ hoặc làm gián đoạn kết nối | Relay Server kiểm tra định dạng dữ liệu, giới hạn kích thước payload và xử lý lỗi kết nối. | Chưa có đầy đủ cơ chế giới hạn tốc độ, chống quá tải hoặc bảo đảm khả năng phục hồi trước các cuộc tấn công DoS. |
 | 10 | Thiết bị đầu cuối bị xâm nhập | Khóa riêng và khóa phiên được xử lý tại Client; nội dung được mã hóa trước khi gửi qua Relay Server. | E2EE không bảo vệ được plaintext và khóa mật mã khi thiết bị người dùng đã bị kiểm soát. |
-| 11 | Metadata bị thu thập trên đường truyền | Nội dung tin nhắn được mã hóa đầu cuối trước khi truyền tải. | Chưa tích hợp TLS nên thông tin kết nối và metadata vẫn có thể bị quan sát trên mạng. |
+| 11 | Metadata bị thu thập trên đường truyền | Sử dụng TLS 1.2 trở lên để bảo vệ dữ liệu truyền tải giữa Client và Relay Server; nội dung tin nhắn tiếp tục được mã hóa đầu cuối bằng AES-256-GCM. | TLS không che giấu hoàn toàn địa chỉ IP, thời điểm, tần suất và kích thước lưu lượng. Relay Server vẫn có thể quan sát metadata sau khi kết thúc kết nối TLS. |
 
 Các biện pháp trên cho thấy hệ thống đã triển khai nhiều lớp bảo vệ ở phía Client và Relay Server. Trong đó, ECDH, fingerprint, HKDF và AES-256-GCM tạo thành chuỗi cơ chế bảo vệ nội dung tin nhắn; CV17 bổ sung khả năng phát hiện và từ chối thông điệp trùng lặp; còn các kiểm tra tại Relay Server hỗ trợ kiểm soát dữ liệu định tuyến.
 
 Tuy nhiên, các biện pháp này không thay thế hoàn toàn cho xác thực danh tính, bảo vệ tầng truyền tải và bảo vệ thiết bị đầu cuối. Do đó, các giới hạn còn lại cần được xem xét khi đánh giá mức độ an toàn tổng thể của DT13.
+
+
+#### Trường hợp chạy ứng dụng qua mạng LAN
+
+Nếu Client và Relay Server chạy trên hai máy khác nhau, cần tạo chứng chỉ có SAN chứa địa chỉ IP LAN của máy Server.
+
+Ví dụ, nếu IP LAN của máy Server là `192.168.1.10`, chạy:
+
+```bash
+python scripts/generate_dev_cert.py --dns localhost --ip 127.0.0.1 --ip 192.168.1.10
+```
+
+Sau khi tạo chứng chỉ:
+
+- Giữ `certs/server.key` trên máy chạy Relay Server.
+- Cung cấp `certs/server.crt` cho các máy Client để xác minh Server.
+- Trên Client, nhập địa chỉ Server là `192.168.1.10` và cổng `5000`.
+- Địa chỉ IP Client sử dụng phải trùng với một SAN IP trong chứng chỉ.
+
+Không gửi hoặc sao chép `server.key` sang máy Client.
 
 ## VIII. GIỚI HẠN BẢO MẬT (SECURITY LIMITATIONS)
 
@@ -671,19 +691,24 @@ Do đó, một đối tượng có khả năng kết nối đến Relay Server v
 
 Đây là giới hạn quan trọng vì việc xác thực danh tính là cơ sở để xác định đúng đối tượng tham gia phiên giao tiếp.
 
-### 8.3. Chưa tích hợp TLS cho kết nối TCP
 
-Hệ thống hiện sử dụng TCP Socket để truyền tải dữ liệu giữa Client và Relay Server nhưng chưa tích hợp TLS.
+### 8.3. Giới hạn của cơ chế bảo vệ kết nối TLS
 
-Mặc dù nội dung tin nhắn đã được mã hóa đầu cuối bằng AES-256-GCM, kết nối TCP không có TLS vẫn khiến một số thông tin trên đường truyền có thể bị quan sát, bao gồm:
+Hệ thống đã tích hợp TLS 1.2 trở lên để bảo vệ kết nối giữa từng Client và Relay Server. Client sử dụng cơ chế xác minh chứng chỉ và hostname hoặc địa chỉ IP của Server trước khi tiếp tục trao đổi dữ liệu ứng dụng.
 
-- Địa chỉ IP và cổng kết nối.
-- Thời điểm và tần suất gửi nhận thông điệp.
-- Kích thước gói tin.
-- Metadata và thông tin định tuyến.
-- Khóa công khai được trao đổi trong quá trình thiết lập phiên.
+TLS giúp bảo vệ tính bí mật và tính toàn vẹn của dữ liệu trên từng kết nối Client–Relay, đồng thời hỗ trợ xác minh danh tính máy chủ thông qua chứng chỉ được Client tin cậy.
 
-Do đó, E2EE bảo vệ nội dung tin nhắn nhưng không đồng nghĩa với việc toàn bộ lưu lượng mạng và metadata được bảo vệ khỏi quan sát.
+Tuy nhiên, TLS trong DT13 không thay thế cơ chế mã hóa đầu cuối E2EE. Relay Server là điểm kết thúc kết nối TLS nên dữ liệu ứng dụng sau khi được TLS giải mã tại Server vẫn có thể được Relay xử lý. Việc bảo vệ nội dung tin nhắn trước Relay phụ thuộc vào AES-256-GCM được thực hiện tại Client.
+
+Một số giới hạn còn lại:
+
+- Chứng chỉ tự ký trong môi trường phát triển cần được Client tin cậy thông qua việc cung cấp đúng chứng chỉ công khai.
+- Nếu chứng chỉ hoặc khóa riêng của Server bị lộ, đối tượng tấn công có thể ảnh hưởng đến độ tin cậy của kết nối.
+- TLS không che giấu hoàn toàn metadata như địa chỉ IP, thời điểm, tần suất và kích thước lưu lượng.
+- TLS không ngăn Relay Server từ chối chuyển tiếp dữ liệu hoặc làm gián đoạn kết nối.
+- TLS không bảo vệ plaintext và khóa phiên khi thiết bị đầu cuối bị xâm nhập.
+
+Do đó, DT13 sử dụng TLS để bảo vệ tầng truyền tải và E2EE để bảo vệ nội dung tin nhắn trước Relay Server. Hai cơ chế có phạm vi bảo vệ khác nhau và bổ trợ cho nhau.
 
 ### 8.4. Giới hạn trong xác thực danh tính và bảo vệ thông tin định tuyến
 

@@ -13,7 +13,9 @@ Hệ thống sử dụng các công nghệ và cơ chế sau:
 - **SHA-256:** Tạo fingerprint từ khóa công khai.
 - **AES-256-GCM:** Mã hóa và xác thực nội dung tin nhắn.
 - **Base64:** Mã hóa dữ liệu nhị phân trước khi đưa vào JSON.
-- **TCP Framing:** Phân định ranh giới các thông điệp khi truyền qua TCP.
+- **TLS 1.2 trở lên:** Bảo vệ kết nối giữa từng Client và Relay Server, xác minh chứng chỉ và hostname của Server.
+- **TCP Socket:** Cung cấp kết nối truyền dữ liệu dạng luồng byte bên dưới TLS.
+- **TCP Framing:** Phân định ranh giới thông điệp JSON được truyền bên trong kết nối TLS.
 
 Relay Server chỉ thực hiện tiếp nhận, định tuyến và chuyển tiếp dữ liệu. Máy chủ không được biết khóa riêng, khóa phiên hoặc nội dung tin nhắn ở dạng văn bản rõ.
 
@@ -31,14 +33,17 @@ Các trường `sender` và `receiver` được sử dụng làm thông tin đ�
 
 ## 3. Quy trình thiết lập phiên giao tiếp
 
+
 ### 3.1. Kết nối đến Relay Server
 
-1. Client A và Client B khởi tạo kết nối TCP đến Relay Server.
-2. Mỗi Client gửi mã định danh (`client_id`) để Server quản lý kết nối và phục vụ định tuyến đến Client nhận tương ứng.
-3. Server quản lý các kết nối đang hoạt động.
-4. Khi nhận được thông điệp, server sử dụng thông tin định tuyến để xác định client đích và chuyển tiếp dữ liệu.
+1. Client A và Client B thiết lập kết nối TCP đến Relay Server.
+2. Mỗi Client thực hiện TLS handshake với Relay Server.
+3. Trong quá trình handshake, Client xác minh chứng chỉ của Server và kiểm tra hostname hoặc địa chỉ IP kết nối có khớp với Subject Alternative Name (SAN) của chứng chỉ hay không.
+4. Chỉ khi TLS handshake thành công, Client mới gửi thông điệp đăng ký `register` để đăng ký định danh A hoặc B.
+5. Relay Server quản lý các kết nối TLS đang hoạt động và sử dụng định danh Client để phục vụ định tuyến.
+6. Sau khi đăng ký thành công, hai Client trao đổi khóa công khai ECDH thông qua Relay Server.
 
-Relay Server chỉ xử lý thông tin kết nối và định tuyến, không tham gia vào quá trình trao đổi hoặc dẫn xuất khóa phiên.
+TLS bảo vệ kênh truyền giữa từng Client và Relay Server. Việc mã hóa đầu cuối E2EE vẫn được thực hiện độc lập tại hai Client bằng AES-256-GCM. Relay Server kết thúc kết nối TLS nhưng không nắm giữ khóa phiên E2EE và không giải mã nội dung tin nhắn.
 
 ### 3.2. Trao đổi khóa ECDH
 
@@ -349,6 +354,9 @@ Thông điệp lỗi không được chứa khóa riêng, khóa phiên hoặc n�
 
 ## 6. Quy tắc truyền dữ liệu qua TCP
 
+
+Các thông điệp JSON được đóng khung bằng TCP Framing và truyền bên trong kết nối TLS đã được thiết lập. Header Length và JSON Payload thuộc dữ liệu ứng dụng của kết nối TLS; TLS chịu trách nhiệm bảo vệ dữ liệu trên đường truyền giữa Client và Relay Server.
+
 TCP là giao thức truyền dữ liệu dạng luồng byte, không bảo đảm mỗi lần gửi tương ứng với một thông điệp hoàn chỉnh ở phía nhận.
 
 Vì vậy, nhóm sử dụng cơ chế đóng khung thông điệp (TCP Framing) để xác định ranh giới giữa các thông điệp.
@@ -444,55 +452,33 @@ Tập nonce được khởi tạo lại khi thiết lập kết nối mới và 
 Sơ đồ dưới đây mô tả trình tự kết nối, trao đổi khóa công khai theo cơ chế Client B gửi trước, Client A gửi sau khi nhận được khóa từ B, xác thực fingerprint, thiết lập khóa phiên và truyền tin nhắn mã hóa giữa hai Client thông qua Relay Server.
 
 ```mermaid
+
 sequenceDiagram
     autonumber
     participant A as Client A
     participant S as Relay Server
     participant B as Client B
 
-    A->>S: Kết nối TCP
-    B->>S: Kết nối TCP
+    A->>S: Thiết lập TCP
+    S-->>A: Chấp nhận TCP
+    A->>S: TLS ClientHello
+    S-->>A: TLS ServerHello + Certificate
+    A->>A: Xác minh chứng chỉ và hostname
+    A->>S: TLS Finished
+    S-->>A: TLS Finished
 
-    A->>A: Tạo cặp khóa ECDH (P-256)
-    B->>B: Tạo cặp khóa ECDH (P-256)
+    B->>S: Thiết lập TCP và TLS handshake
+    S-->>B: TLS handshake thành công
 
-    Note over B: Đăng ký thành công
-    B->>S: Gửi khóa công khai B
-    S->>A: Chuyển tiếp khóa công khai B
+    A->>S: register(A) qua TLS
+    S-->>A: registered(A) qua TLS
+    B->>S: register(B) qua TLS
+    S-->>B: registered(B) qua TLS
 
-    Note over A: Nhận khóa công khai B
-    A->>A: Tính fingerprint khóa B
-    A->>S: Gửi khóa công khai A
-    S->>B: Chuyển tiếp khóa công khai A
+    A->>A: Tạo cặp khóa ECDH
+    B->>B: Tạo cặp khóa ECDH
 
-    Note over B: Nhận khóa công khai A
-    B->>B: Tính fingerprint khóa A
-
-    Note over A,B: Hai Client hiển thị fingerprint để người dùng đối chiếu qua kênh độc lập
-
-    par Client A xác thực
-        A->>A: Người dùng xác nhận fingerprint
-        A->>A: ECDH và HKDF-SHA256
-    and Client B xác thực
-        B->>B: Người dùng xác nhận fingerprint
-        B->>B: ECDH và HKDF-SHA256
-    end
-
-    Note over A,B: Mỗi Client chỉ thiết lập khóa phiên sau khi xác thực thành công
-
-    A->>A: Mã hóa tin nhắn AES-256-GCM
-    A->>S: Gửi JSON chứa bản mã và nonce
-    S->>B: Chuyển tiếp thông điệp
-    B->>B: Kiểm tra nonce, xác thực AES-GCM với AAD
-    B->>B: Giải mã và hiển thị nội dung
-
-    B->>B: Mã hóa tin nhắn AES-256-GCM
-    B->>S: Gửi JSON chứa bản mã và nonce
-    S->>A: Chuyển tiếp thông điệp
-    A->>A: Kiểm tra nonce, xác thực AES-GCM với AAD
-    A->>A: Giải mã và hiển thị nội dung
-
-    Note over S: Relay Server không có khóa phiên và không giải mã nội dung
+    Note over A,B: Tiếp tục trao đổi khóa, đối chiếu fingerprint và thiết lập E2EE
 ```
 
 **Lưu ý:** Việc đối chiếu fingerprint được thực hiện ngoài luồng truyền dữ liệu qua Relay Server. Sơ đồ chỉ biểu diễn quan hệ giữa hai client, không có thông điệp fingerprint được gửi qua server.

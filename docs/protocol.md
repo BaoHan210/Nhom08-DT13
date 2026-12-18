@@ -441,10 +441,11 @@ Tập nonce được khởi tạo lại khi thiết lập kết nối mới và 
 
 ## 8. Sơ đồ trình tự giao tiếp
 
-Sơ đồ dưới đây mô tả trình tự kết nối, trao đổi khóa, xác thực fingerprint và gửi tin nhắn mã hóa giữa hai client thông qua Relay Server.
+Sơ đồ dưới đây mô tả trình tự kết nối, trao đổi khóa công khai theo cơ chế Client B gửi trước, Client A gửi sau khi nhận được khóa từ B, xác thực fingerprint, thiết lập khóa phiên và truyền tin nhắn mã hóa giữa hai Client thông qua Relay Server.
 
 ```mermaid
 sequenceDiagram
+    autonumber
     participant A as Client A
     participant S as Relay Server
     participant B as Client B
@@ -455,30 +456,43 @@ sequenceDiagram
     A->>A: Tạo cặp khóa ECDH (P-256)
     B->>B: Tạo cặp khóa ECDH (P-256)
 
-    A->>S: Gửi khóa công khai A
-    S->>B: Chuyển tiếp khóa công khai A
-
+    Note over B: Đăng ký thành công
     B->>S: Gửi khóa công khai B
     S->>A: Chuyển tiếp khóa công khai B
 
-    A->>A: Tính bí mật chung ECDH
-    B->>B: Tính bí mật chung ECDH
+    Note over A: Nhận khóa công khai B
+    A->>A: Tính fingerprint khóa B
+    A->>S: Gửi khóa công khai A
+    S->>B: Chuyển tiếp khóa công khai A
 
-    A->>A: Tạo fingerprint SHA-256
-    B->>B: Tạo fingerprint SHA-256
+    Note over B: Nhận khóa công khai A
+    B->>B: Tính fingerprint khóa A
 
-    Note over A,B: Đối chiếu fingerprint qua kênh độc lập
+    Note over A,B: Hai Client hiển thị fingerprint để người dùng đối chiếu qua kênh độc lập
 
-    Note over A,B: Chỉ sau khi xác thực thành công, hai client mới dẫn xuất khóa phiên bằng HKDF-SHA256
+    par Client A xác thực
+        A->>A: Người dùng xác nhận fingerprint
+        A->>A: ECDH và HKDF-SHA256
+    and Client B xác thực
+        B->>B: Người dùng xác nhận fingerprint
+        B->>B: ECDH và HKDF-SHA256
+    end
 
-    A->>A: Mã hóa tin nhắn bằng AES-256-GCM
-    A->>S: Gửi thông điệp JSON chứa bản mã
-    S->>B: Chuyển tiếp nguyên thông điệp
+    Note over A,B: Mỗi Client chỉ thiết lập khóa phiên sau khi xác thực thành công
 
-    B->>B: Xác thực và giải mã AES-256-GCM
-    B->>B: Hiển thị nội dung tin nhắn
+    A->>A: Mã hóa tin nhắn AES-256-GCM
+    A->>S: Gửi JSON chứa bản mã và nonce
+    S->>B: Chuyển tiếp thông điệp
+    B->>B: Kiểm tra nonce, xác thực AES-GCM với AAD
+    B->>B: Giải mã và hiển thị nội dung
 
-    Note over S: Server không có khóa phiên và không giải mã nội dung
+    B->>B: Mã hóa tin nhắn AES-256-GCM
+    B->>S: Gửi JSON chứa bản mã và nonce
+    S->>A: Chuyển tiếp thông điệp
+    A->>A: Kiểm tra nonce, xác thực AES-GCM với AAD
+    A->>A: Giải mã và hiển thị nội dung
+
+    Note over S: Relay Server không có khóa phiên và không giải mã nội dung
 ```
 
 **Lưu ý:** Việc đối chiếu fingerprint được thực hiện ngoài luồng truyền dữ liệu qua Relay Server. Sơ đồ chỉ biểu diễn quan hệ giữa hai client, không có thông điệp fingerprint được gửi qua server.

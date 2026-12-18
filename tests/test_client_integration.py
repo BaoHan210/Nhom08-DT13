@@ -6,7 +6,7 @@ import unittest
 
 from src.client.client import SecureChatClient, ClientError
 from src.crypto.encryption import encrypt_message
-from src.crypto.message_format import create_encrypted_message, send_message
+from src.crypto.message_format import build_message_aad, create_encrypted_message, send_message
 from src.server.client_manager import ClientManager
 from src.server.connection import ClientConnection
 from src.server.relay import Relay
@@ -114,7 +114,7 @@ class TestSecureClient(unittest.TestCase):
 
     def test_modified_ciphertext_rejected(self):
         self.verified()
-        nonce, ciphertext = encrypt_message(self.a._session_key, 'demo')
+        nonce, ciphertext = encrypt_message(self.a._session_key, 'demo', aad=build_message_aad('A', 'B'))
         altered = ciphertext[:-1] + bytes([ciphertext[-1] ^ 1])
         # Tiêm gói lỗi chỉ trong kiểm thử loopback, không dùng API chat.
         send_message(self.a._socket, create_encrypted_message('A','B',nonce,altered))
@@ -127,8 +127,29 @@ class TestSecureClient(unittest.TestCase):
     def test_wrong_key_rejected(self):
         self.verified()
         wrong = bytes(x ^ 1 for x in self.a._session_key)
-        nonce, ciphertext = encrypt_message(wrong, 'demo')
+        nonce, ciphertext = encrypt_message(wrong, 'demo', aad=build_message_aad('A', 'B'))
         send_message(self.a._socket, create_encrypted_message('A','B',nonce,ciphertext))
+        with self.assertRaises(ClientError) as ctx:
+            self.b.receive_event()
+        self.assertEqual(ctx.exception.code, 'DECRYPTION_FAILED')
+
+    def test_wrong_aad_rejected(self):
+        self.verified()
+        # Hai client và Relay thật trên loopback; dữ liệu chỉ dùng cho test.
+        nonce, ciphertext = encrypt_message(
+            self.a._session_key, 'demo', aad=build_message_aad('B', 'A'))
+        send_message(self.a._socket, create_encrypted_message('A', 'B', nonce, ciphertext))
+        with self.assertRaises(ClientError) as ctx:
+            self.b.receive_event()
+        self.assertEqual(ctx.exception.code, 'DECRYPTION_FAILED')
+        self.assertNotIn(nonce, self.b._received_nonces)
+        self.a.send_text('valid')
+        self.assertEqual(self.b.receive_event()['plaintext'], 'valid')
+
+    def test_legacy_message_without_aad_rejected(self):
+        self.verified()
+        nonce, ciphertext = encrypt_message(self.a._session_key, 'demo')
+        send_message(self.a._socket, create_encrypted_message('A', 'B', nonce, ciphertext))
         with self.assertRaises(ClientError) as ctx:
             self.b.receive_event()
         self.assertEqual(ctx.exception.code, 'DECRYPTION_FAILED')

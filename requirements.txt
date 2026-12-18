@@ -1,0 +1,5 @@
+# Thư viện mật mã
+cryptography==51.0.1
+
+# Framework kiểm thử
+pytest==9.2.0

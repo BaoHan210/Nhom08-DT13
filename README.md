@@ -131,18 +131,22 @@ source .venv/bin/activate
 
 ### 6.4. Cài đặt thư viện
 
-Cập nhật pip và cài đặt thư viện mật mã:
+Cập nhật pip và cài đặt các thư viện cần thiết từ tệp `requirements.txt`:
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install cryptography
+python -m pip install -r requirements.txt
 ```
 
-Kiểm tra thư viện:
+Kiểm tra phiên bản các thư viện đã cài đặt:
 
 ```bash
-python -c "import cryptography; print('cryptography:', cryptography.__version__)"
+python -m pip show cryptography pytest
 ```
+
+Trong đó:
+- `cryptography`: thư viện hỗ trợ các thuật toán mật mã.
+- `pytest`: framework hỗ trợ thực thi kiểm thử.
 
 ## 7. Khởi chạy ứng dụng
 
@@ -303,10 +307,35 @@ Các quy tắc trên được nhóm thống nhất thực hiện trong quá trì
 
 ## 10. Kiểm thử và minh chứng
 
+### 10.1. Tổ chức kiểm thử và minh chứng
+
 - Mã kiểm thử được đặt trong thư mục `tests/`.
 - Ảnh giao diện và kết quả kiểm thử được lưu trong `evidence/screenshots/`.
 - Tệp bắt gói Wireshark được lưu trong `evidence/captures/`; cần kiểm tra kích thước và loại bỏ dữ liệu không liên quan trước khi đưa lên repository.
+
+### 10.2. Thực thi kiểm thử
+
+Dự án hỗ trợ thực thi kiểm thử bằng cả `unittest` và `pytest`. Các lệnh sau được chạy tại thư mục gốc của repository.
+
+**Sử dụng unittest:**
+
+```bash
+python -m unittest discover -s tests -p "test*.py" -v
+```
+
+**Sử dụng pytest:**
+
+```bash
+python -m pytest -v
+```
+
+Cả hai phương thức cần phát hiện và thực thi đầy đủ các trường hợp kiểm thử trong thư mục `tests/`.
+
+### 10.3. Đánh giá và lưu kết quả
+
 - Kết quả kiểm thử phải ghi rõ điều kiện, thao tác, kết quả mong đợi và kết quả thực tế.
+- Kiểm tra trạng thái thực thi, tổng số test và các trường hợp thất bại (nếu có).
+- Ảnh chụp kết quả kiểm thử và các minh chứng liên quan được lưu trong thư mục tương ứng của `evidence/`.
 
 ## 11. Trạng thái phát triển
 

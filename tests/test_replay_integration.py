@@ -6,20 +6,91 @@ import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import Mock
 
+from src.server.relay import Relay
 from src.client.client import SecureChatClient
-from src.crypto.encryption import encrypt_message
+from src.crypto.encryption import (
+    encrypt_message,
+    decrypt_message,
+)
 from src.crypto.message_format import (
     build_message_aad,
     create_encrypted_message,
     serialize_message,
+    deserialize_message,
 )
 from src.server.framing import send_frame
 from src.server.server import RelayServer
 from scripts.generate_dev_cert import generate_dev_certificate
 
 
+class TestRelayCiphertextForwarding(unittest.TestCase):
+    """Kiểm tra Relay chỉ chuyển tiếp ciphertext, không giải mã."""
+
+    def test_relay_forwards_ciphertext_without_plaintext(self):
+        plaintext = "Thong tin bi mat chi Client moi doc duoc"
+
+        # Tạo khóa phiên thử nghiệm.
+        session_key = b"K" * 32
+
+        nonce, ciphertext = encrypt_message(
+            session_key,
+            plaintext,
+            aad=build_message_aad("A", "B"),
+        )
+
+        packet = create_encrypted_message(
+            "A",
+            "B",
+            nonce,
+            ciphertext,
+        )
+
+        payload = serialize_message(packet)
+
+        # Mô phỏng Client B đang kết nối.
+        manager = Mock()
+        manager.get_socket.return_value = object()
+        manager.send_to.return_value = True
+
+        relay = Relay(manager)
+
+        # Relay tiếp nhận và chuyển tiếp payload.
+        result = relay.handle_payload("A", payload)
+
+        self.assertTrue(result)
+
+        # Relay chuyển tiếp đúng payload ban đầu.
+        manager.send_to.assert_called_once_with("B", payload)
+
+        forwarded_payload = manager.send_to.call_args.args[1]
+
+        self.assertEqual(forwarded_payload, payload)
+
+        # Nội dung plaintext không xuất hiện trong payload.
+        self.assertNotIn(plaintext.encode("utf-8"), payload)
+
+        # Relay chỉ nhìn thấy dữ liệu mã hóa và thông tin định tuyến.
+        received_packet = deserialize_message(payload)
+
+        self.assertEqual(received_packet["type"], "message")
+        self.assertIn("ciphertext_and_tag", received_packet)
+        self.assertNotIn("plaintext", received_packet)
+
+        # Chỉ Client có khóa phiên mới giải mã được.
+        decrypted = decrypt_message(
+            session_key,
+            nonce,
+            ciphertext,
+            aad=build_message_aad("A", "B"),
+        )
+
+        self.assertEqual(decrypted, plaintext)
+
+
 class TestReplayIntegration(unittest.TestCase):
+    """CV17 - Kiểm thử E2EE và replay qua Relay Server TLS thật."""
 
     @classmethod
     def setUpClass(cls):
@@ -82,7 +153,6 @@ class TestReplayIntegration(unittest.TestCase):
 
         else:
             self.fail("Quá thời gian chờ Relay Server khởi chạy.")
-
 
     def tearDown(self):
         for client in self.clients:

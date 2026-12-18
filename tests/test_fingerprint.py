@@ -1,3 +1,4 @@
+import unittest
 
 from src.crypto.key_exchange import (
     generate_key_pair,
@@ -12,60 +13,58 @@ from src.crypto.fingerprint import (
 )
 
 
-def test_fingerprint():
-    print("===== KIỂM THỬ FINGERPRINT SHA-256 =====")
+class TestFingerprint(unittest.TestCase):
 
-    # 1. Sinh cặp khóa cho hai Client
-    private_a, public_a = generate_key_pair()
-    private_b, public_b = generate_key_pair()
+    def test_fingerprint(self):
+        print("===== KIỂM THỬ FINGERPRINT SHA-256 =====")
 
-    # 2. Tạo fingerprint
-    fingerprint_a = get_fingerprint(public_a)
-    fingerprint_b = get_fingerprint(public_b)
+        # 1. Sinh cặp khóa cho hai Client
+        private_a, public_a = generate_key_pair()
+        private_b, public_b = generate_key_pair()
 
-    print("\nFingerprint Client A:")
-    print(format_fingerprint(fingerprint_a))
+        # 2. Tạo fingerprint
+        fingerprint_a = get_fingerprint(public_a)
+        fingerprint_b = get_fingerprint(public_b)
 
-    print("\nFingerprint Client B:")
-    print(format_fingerprint(fingerprint_b))
+        print("\nFingerprint Client A:")
+        print(format_fingerprint(fingerprint_a))
 
-    # 3. Mô phỏng Client A nhận khóa công khai B
-    encoded_b = serialize_public_key(public_b)
-    received_key = deserialize_public_key(encoded_b)
+        print("\nFingerprint Client B:")
+        print(format_fingerprint(fingerprint_b))
 
-    # 4. Kiểm thử fingerprint đúng
-    print("\n--- TC03: Fingerprint đúng ---")
+        # 3. Mô phỏng Client A nhận khóa công khai B
+        encoded_b = serialize_public_key(public_b)
+        received_key = deserialize_public_key(encoded_b)
 
-    result = verify_fingerprint(
-        received_key,
-        format_fingerprint(fingerprint_b)
-    )
+        # 4. Kiểm thử fingerprint đúng
+        print("\n--- TC03: Fingerprint đúng ---")
 
-    assert result is True
-    print("[PASS] Fingerprint đúng được chấp nhận")
+        result = verify_fingerprint(
+            received_key,
+            format_fingerprint(fingerprint_b)
+        )
 
-    # 5. Kiểm thử fingerprint sai
-    print("\n--- TC04: Fingerprint sai ---")
+        self.assertTrue(result)
+        print("[PASS] Fingerprint đúng được chấp nhận")
 
-    result = verify_fingerprint(
-        received_key,
-        fingerprint_a
-    )
+        # 5. Kiểm thử fingerprint sai
+        print("\n--- TC04: Fingerprint sai ---")
 
-    assert result is False
-    print("[PASS] Fingerprint sai bị từ chối")
+        result = verify_fingerprint(
+            received_key,
+            fingerprint_a
+        )
 
-    # 6. Kiểm thử fingerprint sai định dạng
-    print("\n--- Kiểm tra fingerprint sai định dạng ---")
+        self.assertFalse(result)
+        print("[PASS] Fingerprint sai bị từ chối")
 
-    assert verify_fingerprint(received_key, "abc") is False
-    print("[PASS] Fingerprint sai độ dài bị từ chối")
+        # 6. Kiểm thử fingerprint sai định dạng
+        print("\n--- Kiểm tra fingerprint sai định dạng ---")
 
-    assert verify_fingerprint(received_key, "z" * 64) is False
-    print("[PASS] Fingerprint sai ký tự bị từ chối")
+        self.assertFalse(verify_fingerprint(received_key, "abc"))
+        print("[PASS] Fingerprint sai độ dài bị từ chối")
 
-    print("\n===== KIỂM THỬ THÀNH CÔNG =====")
+        self.assertFalse(verify_fingerprint(received_key, "z" * 64))
+        print("[PASS] Fingerprint sai ký tự bị từ chối")
 
-
-if __name__ == "__main__":
-    test_fingerprint()
+        print("\n===== KIỂM THỬ THÀNH CÔNG =====")

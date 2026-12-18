@@ -1,21 +1,40 @@
 """
 Định tuyến và chuyển tiếp dữ liệu giữa các Client ĐT13.
 
-Relay Server chỉ kiểm tra thông tin định tuyến và chuyển tiếp
-payload nguyên bản, không giải mã nội dung.
+Relay chỉ kiểm tra cấu trúc và thông tin định tuyến.
+Không giải mã, sửa đổi hoặc tạo lại nội dung E2EE.
 """
 
-import json
-
+from src.crypto.message_format import (
+    MessageFormatError,
+    deserialize_message,
+    serialize_message,
+    create_error_message,
+)
 from src.server.client_manager import ClientManager
 
 
 VALID_CLIENT_IDS = {"A", "B"}
-SUPPORTED_MESSAGE_TYPES = {"key_exchange", "message"}
+
+MESSAGE_FIELDS = {
+    "key_exchange": {
+        "type",
+        "sender",
+        "receiver",
+        "public_key",
+    },
+    "message": {
+        "type",
+        "sender",
+        "receiver",
+        "nonce",
+        "ciphertext_and_tag",
+    },
+}
 
 
 class Relay:
-    """Xử lý định tuyến thông điệp giữa các Client."""
+    """Xử lý định tuyến thông điệp giữa Client A và Client B."""
 
     def __init__(self, client_manager: ClientManager):
         self.client_manager = client_manager
@@ -27,18 +46,17 @@ class Relay:
         message: str,
     ) -> None:
         """Gửi thông báo lỗi về Client gửi."""
-        response = {
-            "type": "error",
-            "code": code,
-            "message": message,
-        }
+        if sender_id not in VALID_CLIENT_IDS:
+            return
 
-        payload = json.dumps(
-            response,
-            ensure_ascii=False,
-        ).encode("utf-8")
+        try:
+            response = create_error_message(code, message)
+            payload = serialize_message(response)
+            self.client_manager.send_to(sender_id, payload)
 
-        self.client_manager.send_to(sender_id, payload)
+        except (MessageFormatError, OSError, TypeError):
+            # Client gửi có thể đã ngắt kết nối.
+            pass
 
     def handle_payload(
         self,
@@ -48,32 +66,26 @@ class Relay:
         """
         Kiểm tra và chuyển tiếp payload đến Client nhận.
 
-        Payload gốc được giữ nguyên trong quá trình chuyển tiếp.
+        Khi hợp lệ, payload gốc được chuyển tiếp nguyên vẹn.
+        Relay không giải mã AES-GCM và không thay đổi ciphertext.
         """
+        if sender_id not in VALID_CLIENT_IDS:
+            return False
+
         try:
-            message = json.loads(payload.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
+            message = deserialize_message(payload)
+
+        except MessageFormatError:
             self.send_error(
                 sender_id,
                 "INVALID_MESSAGE",
-                "Thông điệp không đúng định dạng JSON.",
+                "Thông điệp không đúng định dạng.",
             )
             return False
 
-        if not isinstance(message, dict):
-            self.send_error(
-                sender_id,
-                "INVALID_MESSAGE",
-                "Thông điệp phải có dạng JSON object.",
-            )
-            return False
+        message_type = message["type"]
 
-        message_type = message.get("type")
-
-        if (
-            not isinstance(message_type, str)
-            or message_type not in SUPPORTED_MESSAGE_TYPES
-        ):
+        if message_type not in MESSAGE_FIELDS:
             self.send_error(
                 sender_id,
                 "INVALID_MESSAGE",
@@ -81,20 +93,26 @@ class Relay:
             )
             return False
 
-        if message.get("sender") != sender_id:
+        # Không chấp nhận trường bị thiếu hoặc trường dư thừa.
+        if set(message) != MESSAGE_FIELDS[message_type]:
             self.send_error(
                 sender_id,
-                "SENDER_MISMATCH",
-                "Trường sender không khớp với Client đã đăng ký.",
+                "INVALID_MESSAGE",
+                "Cấu trúc thông điệp không hợp lệ.",
             )
             return False
 
-        receiver_id = message.get("receiver")
+        if message["sender"] != sender_id:
+            self.send_error(
+                sender_id,
+                "SENDER_MISMATCH",
+                "Trường sender không khớp Client đã đăng ký.",
+            )
+            return False
 
-        if (
-            not isinstance(receiver_id, str)
-            or receiver_id not in VALID_CLIENT_IDS
-        ):
+        receiver_id = message["receiver"]
+
+        if receiver_id not in VALID_CLIENT_IDS:
             self.send_error(
                 sender_id,
                 "INVALID_MESSAGE",
@@ -118,6 +136,7 @@ class Relay:
             )
             return False
 
+        # Chuyển tiếp payload ban đầu, không serialize lại message.
         if self.client_manager.send_to(receiver_id, payload):
             return True
 

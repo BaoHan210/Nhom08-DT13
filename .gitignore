@@ -247,3 +247,6 @@ Thumbs.db
 # IDE settings (keep these local unless the team explicitly agrees otherwise)
 .idea/
 .vscode/
+
+# TLS private keys
+certs/server.key

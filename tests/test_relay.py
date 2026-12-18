@@ -1,6 +1,16 @@
+"""Kiểm thử định tuyến và kiểm tra cấu trúc thông điệp của Relay."""
+
 import json
 import unittest
 
+from src.crypto.key_exchange import (
+    generate_key_pair,
+    serialize_public_key,
+)
+from src.crypto.message_format import (
+    create_key_exchange_message,
+    serialize_message,
+)
 from src.server.relay import Relay
 
 
@@ -33,6 +43,17 @@ class TestRelay(unittest.TestCase):
         self.manager = FakeClientManager()
         self.relay = Relay(self.manager)
 
+        _, public_key = generate_key_pair()
+        self.public_key = serialize_public_key(public_key)
+
+    def make_key_exchange(self, sender="A", receiver="B"):
+        message = create_key_exchange_message(
+            sender,
+            receiver,
+            self.public_key,
+        )
+        return serialize_message(message)
+
     def get_last_error(self):
         """Lấy thông báo lỗi cuối cùng gửi về Client A."""
         for client_id, payload in reversed(
@@ -40,19 +61,14 @@ class TestRelay(unittest.TestCase):
         ):
             if client_id == "A":
                 response = json.loads(payload.decode("utf-8"))
+
                 if response.get("type") == "error":
                     return response
 
         return None
 
     def test_forward_valid_payload_unchanged(self):
-        """Relay chuyển tiếp nguyên vẹn payload hợp lệ."""
-        payload = json.dumps({
-            "type": "key_exchange",
-            "sender": "A",
-            "receiver": "B",
-            "public_key": "test-key",
-        }).encode("utf-8")
+        payload = self.make_key_exchange()
 
         result = self.relay.handle_payload("A", payload)
 
@@ -63,8 +79,10 @@ class TestRelay(unittest.TestCase):
         )
 
     def test_invalid_json(self):
-        """Từ chối dữ liệu không phải JSON."""
-        result = self.relay.handle_payload("A", b"{invalid")
+        result = self.relay.handle_payload(
+            "A",
+            b"{invalid",
+        )
 
         self.assertFalse(result)
         self.assertEqual(
@@ -73,8 +91,10 @@ class TestRelay(unittest.TestCase):
         )
 
     def test_json_must_be_object(self):
-        """Từ chối JSON không có dạng object."""
-        result = self.relay.handle_payload("A", b"[]")
+        result = self.relay.handle_payload(
+            "A",
+            b"[]",
+        )
 
         self.assertFalse(result)
         self.assertEqual(
@@ -83,7 +103,6 @@ class TestRelay(unittest.TestCase):
         )
 
     def test_unsupported_message_type(self):
-        """Từ chối loại thông điệp không được hỗ trợ."""
         payload = json.dumps({
             "type": "unknown",
             "sender": "A",
@@ -99,12 +118,10 @@ class TestRelay(unittest.TestCase):
         )
 
     def test_sender_mismatch(self):
-        """Từ chối khi sender không khớp Client đã đăng ký."""
-        payload = json.dumps({
-            "type": "message",
-            "sender": "B",
-            "receiver": "A",
-        }).encode("utf-8")
+        payload = self.make_key_exchange(
+            sender="B",
+            receiver="A",
+        )
 
         result = self.relay.handle_payload("A", payload)
 
@@ -115,11 +132,12 @@ class TestRelay(unittest.TestCase):
         )
 
     def test_invalid_receiver(self):
-        """Từ chối mã định danh Client nhận không hợp lệ."""
+        # Public key hợp lệ; receiver C không thuộc giao thức.
         payload = json.dumps({
-            "type": "message",
+            "type": "key_exchange",
             "sender": "A",
             "receiver": "C",
+            "public_key": self.public_key,
         }).encode("utf-8")
 
         result = self.relay.handle_payload("A", payload)
@@ -131,12 +149,29 @@ class TestRelay(unittest.TestCase):
         )
 
     def test_client_cannot_send_to_itself(self):
-        """Không cho phép Client gửi thông điệp cho chính mình."""
-        payload = json.dumps({
-            "type": "message",
+        payload = self.make_key_exchange(
+            sender="A",
+            receiver="A",
+        )
+
+        result = self.relay.handle_payload("A", payload)
+
+        self.assertFalse(result)
+        self.assertEqual(
+            self.get_last_error()["code"],
+            "INVALID_MESSAGE",
+        )
+
+    def test_extra_field_is_rejected(self):
+        message = {
+            "type": "key_exchange",
             "sender": "A",
-            "receiver": "A",
-        }).encode("utf-8")
+            "receiver": "B",
+            "public_key": self.public_key,
+            "unexpected": "extra",
+        }
+
+        payload = json.dumps(message).encode("utf-8")
 
         result = self.relay.handle_payload("A", payload)
 
@@ -147,14 +182,8 @@ class TestRelay(unittest.TestCase):
         )
 
     def test_forward_failure(self):
-        """Thông báo lỗi khi không thể chuyển tiếp đến Client nhận."""
         self.manager.fail_for.add("B")
-
-        payload = json.dumps({
-            "type": "message",
-            "sender": "A",
-            "receiver": "B",
-        }).encode("utf-8")
+        payload = self.make_key_exchange()
 
         result = self.relay.handle_payload("A", payload)
 

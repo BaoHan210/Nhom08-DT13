@@ -30,7 +30,7 @@ Phạm vi phân tích bao gồm:
 - Các nguy cơ ảnh hưởng đến tính sẵn sàng của hệ thống, chẳng hạn như ngắt kết nối hoặc gửi dữ liệu không hợp lệ.
 - Những giới hạn liên quan đến xác thực danh tính Client, bảo vệ kết nối mạng và an toàn của thiết bị đầu cuối.
 
-Phân tích được thực hiện dựa trên mã nguồn và các cơ chế đã triển khai trong phiên bản hiện tại. Hệ thống đã bổ sung cơ chế chống phát lại thông điệp theo CV17 bằng cách kiểm tra nonce của các bản mã đã được xác thực trong phiên hiện tại. Tuy nhiên, hệ thống vẫn chưa triển khai cơ chế xác thực danh tính Client bằng tài khoản hoặc chứng thư số, chưa tích hợp TLS cho kết nối TCP và chưa xác thực mật mã các trường định tuyến `sender`, `receiver` thông qua AAD của AES-GCM.
+Phân tích được thực hiện dựa trên mã nguồn và các cơ chế đã triển khai trong phiên bản hiện tại. Hệ thống đã bổ sung cơ chế chống phát lại thông điệp theo CV17 bằng cách kiểm tra nonce của các bản mã đã được xác thực trong phiên hiện tại. Bên cạnh đó, các trường định tuyến `sender` và `receiver` đã được đưa vào AAD của AES-GCM nhằm bảo vệ tính toàn vẹn trong quá trình truyền nhận. Tuy nhiên, hệ thống vẫn chưa triển khai cơ chế xác thực danh tính Client bằng tài khoản hoặc chứng thư số và chưa tích hợp TLS cho kết nối TCP.
 
 ## II. TÀI SẢN CẦN BẢO VỆ (ASSETS)
 
@@ -78,11 +78,11 @@ Fingerprint là giá trị băm SHA-256 được tạo từ dữ liệu khóa c�
 
 ### 2.6. Metadata và thông tin định tuyến
 
-Metadata là các thông tin đi kèm thông điệp, phục vụ việc nhận diện loại dữ liệu, xác định người gửi và người nhận, cũng như xử lý quá trình truyền tải. Trong hệ thống DT13, các trường quan trọng gồm `type`, `sender`, `receiver`, `client_id`; ngoài ra còn có thông tin kết nối mạng như địa chỉ IP và cổng kết nối.
+Metadata là các thông tin đi kèm thông điệp, phục vụ việc nhận diện loại dữ liệu, xác định người gửi và người nhận, cũng như xử lý quá trình truyền tải. Trong hệ thống DT13, các trường quan trọng gồm `type`, ``sender``, ``receiver``, `client_id`; ngoài ra còn có thông tin kết nối mạng như địa chỉ IP và cổng kết nối.
 
 - **Vị trí xử lý:** Client gửi, Relay Server và Client nhận.
 - **Yêu cầu bảo vệ:** Bảo đảm tính chính xác của thông tin định tuyến, hạn chế việc giả mạo hoặc thay đổi dữ liệu điều khiển; bảo vệ thông tin kết nối khỏi việc khai thác trái phép.
-- **Nguy cơ:** Kẻ tấn công có thể giả mạo thông tin người gửi, thay đổi thông tin người nhận hoặc khai thác metadata để theo dõi hoạt động giao tiếp. Các trường `sender` và `receiver` hiện chỉ phục vụ định tuyến, không phải bằng chứng xác thực danh tính người gửi.
+- **Nguy cơ:** Kẻ tấn công có thể giả mạo thông tin người gửi, thay đổi thông tin người nhận hoặc khai thác metadata để theo dõi hoạt động giao tiếp. Các trường ``sender`` và ``receiver`` hiện chỉ phục vụ định tuyến, không phải bằng chứng xác thực danh tính người gửi.
 
 ### 2.7. Trạng thái chống phát lại (Replay Protection State)
 
@@ -146,7 +146,7 @@ Relay Server là thành phần trung gian tiếp nhận, định tuyến và chu
 
 **Thành phần bị nhắm đến:** Client A, Client B và dữ liệu được chuyển tiếp qua Relay Server.
 
-**Lưu ý:** Relay Server không có khóa phiên nên không thể trực tiếp giải mã nội dung tin nhắn chỉ bằng quyền truy cập vào dữ liệu chuyển tiếp. Tuy nhiên, các trường định tuyến hiện chưa được xác thực bằng AES-GCM vì cơ chế mã hóa đang sử dụng `AAD=None`.
+**Lưu ý:** Relay Server không có khóa phiên nên không thể trực tiếp giải mã nội dung tin nhắn. Các trường định tuyến `sender` và `receiver` đã được đưa vào AAD của AES-GCM. Khi Client nhận giải mã, nếu các trường này bị thay đổi, quá trình xác thực AES-GCM sẽ thất bại. Tuy nhiên, cơ chế này không thay thế việc xác thực danh tính thực sự của người gửi.
 
 ### 3.3. Client giả mạo hoặc người dùng trái phép (Impersonating Client)
 
@@ -156,7 +156,7 @@ Relay Server là thành phần trung gian tiếp nhận, định tuyến và chu
 - Thiết lập kết nối TCP đến Relay Server.
 - Gửi thông điệp đăng ký với mã định danh Client A hoặc Client B.
 - Gửi các thông điệp trao đổi khóa hoặc tin nhắn nếu đăng ký thành công.
-- Thử gửi dữ liệu với thông tin `sender` không khớp hoặc `receiver` không hợp lệ.
+- Thử gửi dữ liệu với thông tin ``sender`` không khớp hoặc ``receiver`` không hợp lệ.
 
 **Mục tiêu tấn công:**
 - Chiếm vị trí đăng ký của một Client khi định danh tương ứng chưa có kết nối hoạt động.
@@ -340,7 +340,7 @@ Qua phân tích kiến trúc và mã nguồn, có thể xác định một số 
 - Khóa riêng và khóa phiên được xử lý tại Client, không được truyền đến Relay Server.
 - Nội dung tin nhắn được mã hóa trước khi đi qua mạng truyền tải, do đó Relay Server chỉ tiếp nhận dữ liệu mã hóa thay vì nội dung văn bản rõ.
 - Khóa công khai được trao đổi thông qua Relay Server nên cần đối chiếu fingerprint qua kênh độc lập để xác thực.
-- Các trường `sender` và `receiver` được Relay Server sử dụng để định tuyến nhưng chưa được đưa vào cơ chế xác thực mật mã của AES-GCM.
+- Các trường ``sender`` và ``receiver`` được Relay Server sử dụng để định tuyến nhưng chưa được đưa vào cơ chế xác thực mật mã của AES-GCM.
 - Kết nối TCP hiện tại chưa sử dụng TLS. Vì vậy, metadata và các thông tin kết nối vẫn có thể bị quan sát trên đường truyền.
 - Client nhận đã bổ sung cơ chế kiểm tra nonce trùng theo CV17, giúp ngăn việc xử lý lại cùng một thông điệp trong phiên hiện tại.
 - Trạng thái nonce được lưu tại bộ nhớ Client và không được mô tả là cơ chế lưu vết lâu dài qua nhiều phiên.
@@ -402,9 +402,9 @@ Mức độ rủi ro được phân thành ba cấp:
 
 - **Đối tượng tấn công:** Kẻ tấn công trên đường truyền hoặc Relay Server độc hại.
 - **Mục tiêu:** Thay đổi nội dung tin nhắn hoặc thông tin định tuyến.
-- **Cách thức thực hiện:** Đối tượng sửa đổi ciphertext, nonce hoặc authentication tag trong quá trình truyền. Ngoài ra, đối tượng có thể thay đổi các trường metadata như `sender` và `receiver` trong thông điệp JSON.
+- **Cách thức thực hiện:** Đối tượng sửa đổi ciphertext, nonce hoặc authentication tag trong quá trình truyền. Ngoài ra, đối tượng có thể thay đổi các trường metadata như ``sender`` và ``receiver`` trong thông điệp JSON.
 - **Tài sản bị ảnh hưởng:** Nội dung tin nhắn, dữ liệu mã hóa và thông tin định tuyến.
-- **Hậu quả:** Nếu ciphertext, nonce hoặc authentication tag bị thay đổi, quá trình xác thực AES-GCM tại Client nhận sẽ thất bại và nội dung không được giải mã thành công. Tuy nhiên, các trường `sender` và `receiver` chưa được đưa vào AAD của AES-GCM nên không được cơ chế này bảo vệ tính toàn vẹn về mặt mật mã.
+- **Hậu quả:** Nếu ciphertext, nonce, authentication tag hoặc các trường `sender`, `receiver` bị thay đổi, quá trình xác thực AES-GCM tại Client nhận sẽ thất bại do các trường định tuyến được đưa vào AAD. Nội dung tin nhắn không được giải mã thành công.
 - **Mức độ rủi ro:** Trung bình đến cao.
 
 **5.2.5. Tấn công phát lại (Replay Attack)**
@@ -454,7 +454,7 @@ Qua phân tích, các rủi ro đáng chú ý của DT13 tập trung vào quá t
 
 Cơ chế ECDH, HKDF-SHA256 và AES-256-GCM giúp bảo vệ nội dung tin nhắn trong quá trình truyền tải. Bên cạnh đó, cơ chế CV17 bổ sung việc kiểm tra nonce đã xử lý tại Client nhận, góp phần ngăn chặn việc tiếp nhận và hiển thị lại cùng một thông điệp trong phiên hiện tại.
 
-Tuy nhiên, hệ thống vẫn còn những giới hạn như chưa xác thực danh tính Client khi đăng ký, chưa tích hợp TLS, chưa xác thực mật mã các trường định tuyến `sender` và `receiver`, đồng thời trạng thái chống phát lại chưa được duy trì lâu dài qua nhiều phiên.
+Tuy nhiên, hệ thống vẫn còn những giới hạn như chưa triển khai cơ chế xác thực danh tính Client bằng tài khoản hoặc chứng thư số, chưa tích hợp TLS và chưa duy trì trạng thái chống phát lại lâu dài qua nhiều phiên. Mặc dù các trường định tuyến `sender` và `receiver` đã được bảo vệ tính toàn vẹn bằng AAD của AES-GCM, cơ chế này không thay thế việc xác thực danh tính thực sự của Client gửi.
 
 Ngoài ra, việc bảo vệ thiết bị đầu cuối vẫn là điều kiện quan trọng vì khóa riêng, khóa phiên và nội dung tin nhắn được xử lý tại Client. Nếu thiết bị bị xâm nhập, cơ chế mã hóa đầu cuối không thể bảo đảm dữ liệu tại thiết bị tiếp tục được giữ bí mật.
 
@@ -545,7 +545,7 @@ Cấu hình và quá trình thực hiện:
 - **Độ dài khóa:** 32 byte.
 - **Nonce:** 12 byte, được tạo ngẫu nhiên bằng `os.urandom` cho mỗi lần mã hóa.
 - **Authentication tag:** 16 byte.
-- **AAD:** Không sử dụng (`AAD=None`).
+- **AAD:** Sử dụng AAD được xây dựng từ phiên bản giao thức, định danh người gửi ``sender`` và định danh người nhận ``receiver``.
 
 Quy trình thực hiện:
 
@@ -567,7 +567,7 @@ Nếu ciphertext, nonce hoặc authentication tag bị thay đổi, quá trình 
 
 **Giới hạn:**
 
-Do hệ thống sử dụng `AAD=None`, các trường metadata như `sender` và `receiver` không được đưa vào phạm vi xác thực toàn vẹn của AES-GCM. Vì vậy, cơ chế này bảo vệ ciphertext và authentication tag nhưng không tự bảo vệ tính toàn vẹn mật mã của toàn bộ thông tin định tuyến.
+AAD được sử dụng để đưa các trường ``sender`` và ``receiver`` vào phạm vi xác thực toàn vẹn của AES-GCM mà không mã hóa các trường này. Do đó, nếu thông tin định tuyến bị thay đổi trong quá trình truyền, Client nhận sẽ phát hiện thông qua lỗi xác thực AES-GCM và từ chối giải mã. Tuy nhiên, AAD không xác thực danh tính thực sự của người gửi và không ngăn chặn việc Relay Server làm gián đoạn hoặc từ chối chuyển tiếp thông điệp.
 
 ### 6.5. Kiểm tra và chống phát lại thông điệp theo CV17
 
@@ -617,7 +617,7 @@ Các nội dung kiểm tra chính gồm:
 **Biện pháp bảo vệ đạt được:**
 
 - Hạn chế thông điệp sai định dạng hoặc sai thông tin định tuyến.
-- Ngăn Client gửi thông điệp với trường `sender` không khớp với định danh đã đăng ký trên kết nối hiện tại.
+- Ngăn Client gửi thông điệp với trường ``sender`` không khớp với định danh đã đăng ký trên kết nối hiện tại.
 - Hạn chế các yêu cầu gửi đến người nhận không hợp lệ hoặc không tồn tại.
 
 **Giới hạn:**
@@ -633,11 +633,11 @@ Dựa trên các mối đe dọa đã phân tích, DT13 sử dụng các cơ ch�
 | 1 | Nội dung chat bị đọc trên đường truyền hoặc tại Relay Server | Client mã hóa nội dung bằng AES-256-GCM trước khi gửi. Relay Server chỉ chuyển tiếp bản mã và không nắm giữ khóa phiên. | Relay vẫn thấy thông tin định tuyến, thời điểm và kích thước gói tin. Thiết bị đầu cuối bị xâm nhập vẫn có thể làm lộ plaintext. |
 | 2 | Khóa công khai của đối phương bị thay thế | Đối chiếu fingerprint SHA-256 qua kênh độc lập trước khi tạo khóa phiên. Nếu fingerprint không khớp, Client từ chối tiếp tục thiết lập phiên. | Biện pháp phụ thuộc vào kênh đối chiếu và việc người dùng kiểm tra đúng fingerprint. |
 | 3 | Bí mật chung hoặc khóa phiên bị suy đoán từ dữ liệu trao đổi | Sử dụng ECDH P-256 để tính bí mật chung và HKDF-SHA256 để dẫn xuất khóa phiên 32 byte. Khóa riêng và khóa phiên được giữ tại Client. | Nếu khóa riêng hoặc khóa phiên bị lộ tại thiết bị đầu cuối, dữ liệu tương ứng có thể bị ảnh hưởng. |
-| 4 | Bản mã hoặc thẻ xác thực bị chỉnh sửa | Client nhận sử dụng AES-256-GCM để xác thực dữ liệu và từ chối giải mã khi xác thực thất bại. | Các trường định tuyến `sender`, `receiver` chưa được xác thực bằng AAD do hệ thống sử dụng `AAD=None`. |
+| 4 | Bản mã hoặc thẻ xác thực bị chỉnh sửa | Client nhận sử dụng AES-256-GCM để xác thực dữ liệu và từ chối giải mã khi xác thực thất bại. | AAD bảo vệ tính toàn vẹn của `sender` và ``receiver``, nhưng chưa có cơ chế xác thực danh tính thực sự của Client gửi. |
 | 5 | Client nhận khóa công khai sai định dạng | Kiểm tra dữ liệu Base64, độ dài và tính hợp lệ của điểm trên đường cong P-256 khi khôi phục khóa công khai. | Khóa đúng định dạng vẫn cần được xác minh bằng fingerprint để hạn chế nguy cơ thay thế khóa. |
 | 6 | Thông điệp cũ bị gửi lại (Replay Attack) | CV17 bổ sung tập `_received_nonces` tại Client nhận. Client xác thực AES-GCM trước, sau đó từ chối nonce đã được xử lý trong phiên hiện tại. | Trạng thái nonce chỉ được lưu trong bộ nhớ phiên hiện tại, không duy trì lâu dài qua các lần kết nối. |
-| 7 | Giả mạo định danh Client A hoặc Client B | Relay Server kiểm tra định danh đăng ký thuộc A/B, từ chối đăng ký trùng khi Client tương ứng đang kết nối và kiểm tra trường `sender` trên thông điệp. | Chưa có cơ chế xác thực danh tính người dùng bằng tài khoản, mật khẩu hoặc chứng thư số. |
-| 8 | Thay đổi thông tin định tuyến hoặc chuyển hướng thông điệp | Relay Server kiểm tra người gửi, người nhận và loại thông điệp trước khi chuyển tiếp. Client kiểm tra dữ liệu nhận được theo cấu trúc quy định. | Các trường định tuyến chưa được xác thực bằng mật mã với AES-GCM; Relay Server không được xem là thành phần hoàn toàn đáng tin cậy. |
+| 7 | Giả mạo định danh Client A hoặc Client B | Relay Server kiểm tra định danh đăng ký thuộc A/B, từ chối đăng ký trùng khi Client tương ứng đang kết nối và kiểm tra trường ``sender`` trên thông điệp. | Chưa có cơ chế xác thực danh tính người dùng bằng tài khoản, mật khẩu hoặc chứng thư số. |
+| 8 | Thay đổi thông tin định tuyến hoặc chuyển hướng thông điệp | Relay Server kiểm tra người gửi, người nhận và loại thông điệp trước khi chuyển tiếp. Client kiểm tra dữ liệu nhận được theo cấu trúc quy định. | Các trường định tuyến đã được xác thực toàn vẹn bằng AAD của AES-GCM tại Client nhận. Tuy nhiên, Relay Server vẫn có thể từ chối chuyển tiếp, làm gián đoạn kết nối hoặc quan sát metadata. |
 | 9 | Tấn công từ chối dịch vụ hoặc làm gián đoạn kết nối | Relay Server kiểm tra định dạng dữ liệu, giới hạn kích thước payload và xử lý lỗi kết nối. | Chưa có đầy đủ cơ chế giới hạn tốc độ, chống quá tải hoặc bảo đảm khả năng phục hồi trước các cuộc tấn công DoS. |
 | 10 | Thiết bị đầu cuối bị xâm nhập | Khóa riêng và khóa phiên được xử lý tại Client; nội dung được mã hóa trước khi gửi qua Relay Server. | E2EE không bảo vệ được plaintext và khóa mật mã khi thiết bị người dùng đã bị kiểm soát. |
 | 11 | Metadata bị thu thập trên đường truyền | Nội dung tin nhắn được mã hóa đầu cuối trước khi truyền tải. | Chưa tích hợp TLS nên thông tin kết nối và metadata vẫn có thể bị quan sát trên mạng. |
@@ -667,7 +667,7 @@ Vì vậy, việc bảo vệ thiết bị đầu cuối, hệ điều hành và 
 
 Relay Server hiện kiểm tra định danh Client thuộc tập A/B và từ chối đăng ký trùng khi định danh tương ứng đang có kết nối hoạt động. Tuy nhiên, hệ thống chưa triển khai cơ chế xác thực danh tính người dùng bằng tài khoản, mật khẩu hoặc chứng thư số.
 
-Do đó, một đối tượng có khả năng kết nối đến Relay Server vẫn có thể tìm cách đăng ký bằng định danh chưa được sử dụng. Các trường `sender` và `receiver` chỉ phục vụ định tuyến, không đủ để chứng minh danh tính thực sự của người gửi.
+Do đó, một đối tượng có khả năng kết nối đến Relay Server vẫn có thể tìm cách đăng ký bằng định danh chưa được sử dụng. Các trường ``sender`` và ```receiver``` chỉ phục vụ định tuyến, không đủ để chứng minh danh tính thực sự của người gửi.
 
 Đây là giới hạn quan trọng vì việc xác thực danh tính là cơ sở để xác định đúng đối tượng tham gia phiên giao tiếp.
 
@@ -685,13 +685,13 @@ Mặc dù nội dung tin nhắn đã được mã hóa đầu cuối bằng AES-
 
 Do đó, E2EE bảo vệ nội dung tin nhắn nhưng không đồng nghĩa với việc toàn bộ lưu lượng mạng và metadata được bảo vệ khỏi quan sát.
 
-### 8.4. Chưa xác thực mật mã các trường định tuyến bằng AAD
+### 8.4. Giới hạn trong xác thực danh tính và bảo vệ thông tin định tuyến
 
-AES-256-GCM hỗ trợ cơ chế xác thực dữ liệu liên kết bổ sung (Additional Authenticated Data – AAD). Tuy nhiên, DT13 hiện sử dụng `AAD=None`.
+DT13 sử dụng cơ chế Additional Authenticated Data (AAD) của AES-256-GCM để bảo vệ tính toàn vẹn của các trường định tuyến trong thông điệp. Cụ thể, Client gửi xây dựng AAD từ phiên bản giao thức, định danh người gửi `sender` và định danh người nhận ``receiver`` trước khi mã hóa. Client nhận sử dụng các trường tương ứng để xây dựng lại AAD khi giải mã.
 
-Vì vậy, các trường `sender` và `receiver` trong thông điệp JSON chưa được đưa vào phạm vi xác thực toàn vẹn của AES-GCM. Relay Server có thể kiểm tra các trường này phục vụ định tuyến, nhưng các kiểm tra đó không thay thế được cơ chế xác thực mật mã giữa hai Client.
+AAD không được mã hóa và vẫn có thể được Relay Server quan sát để phục vụ định tuyến. Tuy nhiên, nếu một đối tượng thay đổi các trường `sender` hoặc ``receiver``, giá trị AAD tại Client nhận sẽ không còn khớp với giá trị được sử dụng khi mã hóa, dẫn đến xác thực AES-GCM thất bại.
 
-Điều này tạo ra giới hạn trong việc bảo vệ thông tin định tuyến trước các đối tượng có khả năng can thiệp vào thông điệp.
+Mặc dù vậy, AAD chỉ bảo vệ tính toàn vẹn của dữ liệu liên kết với bản mã, không chứng minh danh tính thực sự của người gửi. Hệ thống vẫn chưa triển khai cơ chế xác thực Client bằng tài khoản hoặc chứng thư số. Ngoài ra, Relay Server vẫn có khả năng từ chối chuyển tiếp thông điệp hoặc làm gián đoạn kết nối.
 
 ### 8.5. Giới hạn của cơ chế chống phát lại theo CV17
 
@@ -739,6 +739,6 @@ Ngoài ra, fingerprint chỉ xác minh sự tương ứng của khóa công khai
 
 Qua phân tích, có thể xác định DT13 đã xây dựng được nền tảng bảo vệ nội dung trao đổi thông qua ECDH P-256, fingerprint SHA-256, HKDF-SHA256 và AES-256-GCM. Cơ chế chống phát lại CV17 tiếp tục bổ sung khả năng phát hiện và từ chối thông điệp trùng lặp trong phiên hiện tại.
 
-Tuy nhiên, hệ thống vẫn còn những giới hạn liên quan đến xác thực danh tính Client, bảo vệ tầng truyền tải bằng TLS, xác thực mật mã các trường định tuyến, quản lý trạng thái chống phát lại qua nhiều phiên và bảo vệ thiết bị đầu cuối.
+Tuy nhiên, hệ thống vẫn còn những giới hạn liên quan đến xác thực danh tính Client, bảo vệ tầng truyền tải bằng TLS, quản lý trạng thái chống phát lại qua nhiều phiên và bảo vệ thiết bị đầu cuối. Bên cạnh đó, mặc dù các trường định tuyến đã được bảo vệ tính toàn vẹn bằng AAD, hệ thống vẫn cần xem xét các biện pháp bảo vệ metadata và kiểm soát định tuyến ở những khía cạnh khác.
 
 Những giới hạn này không làm mất đi vai trò của các cơ chế E2EE đã triển khai, nhưng cho thấy phạm vi bảo vệ của DT13 vẫn tập trung chủ yếu vào tính bí mật và tính toàn vẹn của nội dung tin nhắn trong quá trình truyền tải. Để nâng cao mức độ an toàn tổng thể, cần tiếp tục xem xét bổ sung các cơ chế xác thực danh tính, bảo vệ kết nối mạng, kiểm soát định tuyến và tăng cường khả năng duy trì trạng thái bảo mật giữa các phiên giao tiếp.

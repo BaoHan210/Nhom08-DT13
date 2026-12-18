@@ -6,7 +6,7 @@ import unittest
 
 from src.client.client import SecureChatClient
 from src.crypto.encryption import encrypt_message
-from src.crypto.message_format import create_encrypted_message, serialize_message
+from src.crypto.message_format import build_message_aad, create_encrypted_message, serialize_message
 from src.server.framing import send_frame
 from src.server.server import RelayServer
 
@@ -72,7 +72,7 @@ class TestReplayIntegration(unittest.TestCase):
 
     def test_replay_through_real_relay(self):
         plaintext = "Trinh - kiem thu replay CV17"
-        nonce, ciphertext = encrypt_message(self.a._session_key, plaintext)
+        nonce, ciphertext = encrypt_message(self.a._session_key, plaintext, aad=build_message_aad("A", "B"))
         packet = create_encrypted_message("A", "B", nonce, ciphertext)
         payload = serialize_message(packet)
 

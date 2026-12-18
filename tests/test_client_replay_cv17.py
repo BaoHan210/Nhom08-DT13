@@ -8,7 +8,7 @@ from unittest.mock import Mock, call, patch
 
 from src.client.client import ChatClient, ClientError, SecureChatClient
 from src.crypto.encryption import encrypt_message
-from src.crypto.message_format import create_encrypted_message
+from src.crypto.message_format import build_message_aad, create_encrypted_message
 from src.main import ChatController
 
 
@@ -23,7 +23,7 @@ class TestReplayClient(unittest.TestCase):
         self.client._session_key = self.key
 
     def packet(self, text, key=None):
-        nonce, ciphertext = encrypt_message(self.key if key is None else key, text)
+        nonce, ciphertext = encrypt_message(self.key if key is None else key, text, aad=build_message_aad("A", "B"))
         return create_encrypted_message('A', 'B', nonce, ciphertext)
 
     def receive(self, packet):

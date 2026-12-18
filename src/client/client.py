@@ -13,6 +13,7 @@ from src.crypto.fingerprint import get_fingerprint, format_fingerprint
 from src.crypto.key_exchange import generate_key_pair, serialize_public_key, deserialize_public_key
 from src.crypto.session_key import derive_session_key
 from src.crypto.message_format import (
+    build_message_aad,
     create_key_exchange_message,
     create_encrypted_message,
     extract_encrypted_data,
@@ -288,7 +289,8 @@ class SecureChatClient(ChatClient):
             if self._session_key is None:
                 raise ClientError("Chưa có phiên bảo mật.", "SESSION_NOT_READY")
             try:
-                nonce, ciphertext = encrypt_message(self._session_key, plaintext)
+                aad = build_message_aad(self.client_id, self.peer_id)
+                nonce, ciphertext = encrypt_message(self._session_key, plaintext, aad=aad)
                 packet = create_encrypted_message(self.client_id, self.peer_id, nonce, ciphertext)
                 with self._send_lock:
                     send_message(sock, packet)
@@ -330,7 +332,8 @@ class SecureChatClient(ChatClient):
                 raise ClientError("Chưa có phiên bảo mật.", "SESSION_NOT_READY")
             try:
                 nonce, ciphertext = extract_encrypted_data(packet)
-                plaintext = decrypt_message(self._session_key, nonce, ciphertext)
+                aad = build_message_aad(packet["sender"], packet["receiver"])
+                plaintext = decrypt_message(self._session_key, nonce, ciphertext, aad=aad)
             except (EncryptionError, MessageFormatError) as exc:
                 raise ClientError("Xác thực AES-GCM thất bại; từ chối tin nhắn.",
                                   "DECRYPTION_FAILED") from exc

@@ -373,6 +373,30 @@ Cả hai phương thức cần phát hiện và thực thi đầy đủ các tr�
 - Kiểm tra trạng thái thực thi, tổng số test và các trường hợp thất bại (nếu có).
 - Ảnh chụp kết quả kiểm thử và các minh chứng liên quan được lưu trong thư mục tương ứng của `evidence/`.
 
+### 10.4. Môi trường và kết quả kiểm thử
+
+**Môi trường thực thi:**
+
+| Thành phần | Phiên bản |
+|---|---|
+| Python | `3.14.3` |
+| pytest | `9.2.0` |
+| cryptography | `51.0.1` |
+| Commit SHA | `d6ee68f` |
+
+**Kết quả thực thi:**
+
+| Nội dung | Kết quả |
+|---|---|
+| Framework sử dụng | `unittest` |
+| Tổng số kiểm thử | 125 |
+| Số kiểm thử thành công | 125 |
+| Số kiểm thử thất bại | 0 |
+| Trạng thái | PASS |
+| Thời gian thực thi | 14.568 giây |
+
+Lượt kiểm thử được thực hiện bằng lệnh `python -m unittest discover -s tests -v` tại thư mục gốc của repository.
+
 ## 11. Trạng thái phát triển
 
 Ứng dụng ĐT13 Secure Chat đã tích hợp các thành phần chính gồm giao diện Client, Relay Server, trao đổi khóa ECDH, xác minh fingerprint, dẫn xuất khóa phiên HKDF-SHA256 và mã hóa tin nhắn AES-256-GCM.

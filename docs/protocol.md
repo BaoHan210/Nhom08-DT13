@@ -316,6 +316,12 @@ Các thông số AES-GCM thống nhất:
 - Khi giải mã, client sử dụng trực tiếp dữ liệu `ciphertext_and_tag` kết hợp với nonce và khóa phiên tương ứng.
 - Không tách ciphertext và authentication tag thành hai trường JSON riêng biệt trong giao thức thống nhất này.
 
+**Dữ liệu xác thực bổ sung (AAD):**
+
+Ngoài nonce và ciphertext, hệ thống sử dụng Additional Authenticated Data (AAD) để ràng buộc thông điệp với thông tin người gửi và người nhận. AAD được tạo từ chuỗi `dt13-message-v1|sender|receiver` theo mã hóa ASCII. Giá trị này được sử dụng trong quá trình mã hóa và giải mã AES-256-GCM nhưng không được truyền thành trường riêng trong JSON.
+
+Nếu thông tin người gửi hoặc người nhận bị thay đổi, quá trình xác thực AES-GCM sẽ thất bại và Client nhận từ chối thông điệp.
+
 ### 5.4. Thông điệp thông báo lỗi
 
 Ví dụ thông điệp thông báo lỗi:
@@ -418,13 +424,15 @@ Quy tắc xử lý:
 
 Các quy tắc này được áp dụng thống nhất cho Client và Relay Server.
 
-### Giới hạn bảo mật của kết nối TCP
+### Giới hạn bảo mật của kết nối TCP và TLS
 
-Trong phiên bản hiện tại, hệ thống sử dụng TCP Socket để truyền dữ liệu giữa Client và Relay Server nhưng chưa tích hợp TLS để bảo vệ tầng truyền tải.
+Hệ thống sử dụng TCP Socket kết hợp TLS 1.2 trở lên để bảo vệ kết nối giữa từng Client và Relay Server. Client xác minh chứng chỉ của Server và kiểm tra hostname hoặc địa chỉ IP thông qua Subject Alternative Name (SAN) của chứng chỉ. Phía Server sử dụng chứng chỉ và khóa riêng để thiết lập kết nối TLS.
 
-Cơ chế mã hóa đầu cuối AES-256-GCM chỉ bảo vệ nội dung tin nhắn, không mã hóa toàn bộ dữ liệu trao đổi qua TCP. Vì vậy, các thông tin như địa chỉ IP, cổng kết nối, metadata định tuyến (`sender`, `receiver`, `type`) và khóa công khai ECDH trong quá trình thiết lập phiên vẫn có thể bị quan sát khi đối tượng có khả năng thu thập lưu lượng mạng.
+TLS bảo vệ dữ liệu ứng dụng trên từng kết nối Client – Relay Server, bao gồm thông điệp JSON và dữ liệu TCP Framing. Tuy nhiên, Relay Server là điểm kết thúc kết nối TLS nên vẫn có thể xử lý thông tin định tuyến như `type`, `sender`, `receiver` và khóa công khai ECDH.
 
-Do đó, không thể khẳng định toàn bộ lưu lượng mạng của hệ thống đã được mã hóa. Việc tích hợp TLS là hướng cải tiến nhằm tăng cường bảo mật cho kết nối giữa Client và Relay Server.
+Cơ chế E2EE bằng AES-256-GCM tiếp tục bảo vệ nội dung tin nhắn tại tầng ứng dụng. Relay Server có thể tiếp nhận và chuyển tiếp ciphertext nhưng không có khóa phiên để giải mã nội dung tin nhắn.
+
+Hệ thống hiện sử dụng chứng chỉ phát triển tự ký (self-signed certificate), chưa triển khai cơ chế chứng thực công khai hoặc xác thực hai chiều bằng chứng chỉ Client (mTLS). Vì vậy, TLS bảo vệ kênh truyền nhưng không thay thế cơ chế xác minh fingerprint ECDH giữa hai người dùng.
 
 ## 7. Các nguyên tắc bảo mật
 
@@ -465,9 +473,12 @@ sequenceDiagram
     S-->>A: TLS ServerHello + Certificate
     A->>A: Xác minh chứng chỉ và hostname
     A->>S: TLS Finished
-    S-->>A: TLS Finished
+    S-->>A: TLS handshake thành công
 
     B->>S: Thiết lập TCP và TLS handshake
+    S-->>B: Certificate
+    B->>B: Xác minh chứng chỉ và hostname
+    B->>S: TLS Finished
     S-->>B: TLS handshake thành công
 
     A->>S: register(A) qua TLS
@@ -475,10 +486,25 @@ sequenceDiagram
     B->>S: register(B) qua TLS
     S-->>B: registered(B) qua TLS
 
-    A->>A: Tạo cặp khóa ECDH
     B->>B: Tạo cặp khóa ECDH
+    B->>S: Gửi khóa công khai ECDH qua TLS
+    S->>A: Chuyển tiếp khóa công khai B qua TLS
 
-    Note over A,B: Tiếp tục trao đổi khóa, đối chiếu fingerprint và thiết lập E2EE
+    A->>A: Tạo cặp khóa ECDH
+    A->>S: Gửi khóa công khai ECDH qua TLS
+    S->>B: Chuyển tiếp khóa công khai A qua TLS
+
+    Note over A,B: Đối chiếu fingerprint ngoài luồng truyền dữ liệu
+    A->>A: Xác thực fingerprint
+    B->>B: Xác thực fingerprint
+
+    A->>A: ECDH và HKDF-SHA256
+    B->>B: ECDH và HKDF-SHA256
+
+    A->>A: Mã hóa tin nhắn bằng AES-256-GCM
+    A->>S: Gửi ciphertext qua TLS
+    S->>B: Chuyển tiếp ciphertext qua TLS
+    B->>B: Xác thực và giải mã AES-256-GCM
 ```
 
 **Lưu ý:** Việc đối chiếu fingerprint được thực hiện ngoài luồng truyền dữ liệu qua Relay Server. Sơ đồ chỉ biểu diễn quan hệ giữa hai client, không có thông điệp fingerprint được gửi qua server.

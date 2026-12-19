@@ -53,10 +53,20 @@ def generate_dev_certificate(
     cert_path.parent.mkdir(parents=True, exist_ok=True)
     key_path.parent.mkdir(parents=True, exist_ok=True)
 
-    private_key = rsa.generate_private_key(
-        public_exponent=65537,
-        key_size=2048,
-    )
+    if key_path.exists():
+        private_key = serialization.load_pem_private_key(
+            key_path.read_bytes(),
+            password=None,
+        )
+        if not isinstance(private_key, rsa.RSAPrivateKey):
+            raise ValueError("Khóa riêng phải là RSA.")
+        key_was_generated = False
+    else:
+        private_key = rsa.generate_private_key(
+            public_exponent=65537,
+            key_size=2048,
+        )
+        key_was_generated = True
 
     subject = x509.Name([
         x509.NameAttribute(
@@ -117,27 +127,30 @@ def generate_dev_certificate(
         .sign(private_key, hashes.SHA256())
     )
 
-    key_bytes = private_key.private_bytes(
-        encoding=serialization.Encoding.PEM,
-        format=serialization.PrivateFormat.PKCS8,
-        encryption_algorithm=serialization.NoEncryption(),
-    )
-
     cert_bytes = certificate.public_bytes(
         serialization.Encoding.PEM
     )
 
-    key_path.write_bytes(key_bytes)
+    if key_was_generated:
+        key_bytes = private_key.private_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PrivateFormat.PKCS8,
+            encryption_algorithm=serialization.NoEncryption(),
+        )
+        key_path.write_bytes(key_bytes)
+
+        try:
+            os.chmod(key_path, 0o600)
+        except OSError:
+            pass
+
+        print(f"Đã tạo khóa riêng: {key_path}")
+    else:
+        print(f"Đã sử dụng khóa riêng hiện có: {key_path}")
+
     cert_path.write_bytes(cert_bytes)
 
-    try:
-        os.chmod(key_path, 0o600)
-    except OSError:
-        # Windows không hỗ trợ đầy đủ quyền POSIX.
-        pass
-
     print(f"Đã tạo chứng chỉ: {cert_path}")
-    print(f"Đã tạo khóa riêng: {key_path}")
     print("SAN DNS:", ", ".join(dns_names) or "(không có)")
     print("SAN IP:", ", ".join(ip_addresses) or "(không có)")
     print("Chỉ sử dụng cho môi trường phát triển.")

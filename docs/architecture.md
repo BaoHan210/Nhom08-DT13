@@ -111,6 +111,8 @@ Các yêu cầu bảo mật bắt buộc gồm:
 - Mã hóa, giải mã tin nhắn bằng AES-GCM.
 - Sử dụng Wireshark để thu thập và phân tích dữ liệu truyền qua mạng, chứng minh server chỉ tiếp nhận và chuyển tiếp bản mã.
 
-Chức năng chống phát lại tin nhắn được xem là phần mở rộng nếu nhóm có đủ thời gian triển khai.
+Chức năng chống phát lại tin nhắn (Replay Protection) đã được triển khai ở phía ứng dụng. Cơ chế này theo dõi nonce của các thông điệp đã nhận để phát hiện và từ chối thông điệp bị phát lại.
+
+Danh sách nonce đã xử lý được lưu trong bộ nhớ RAM và giới hạn tối đa 100.000 mục. Vì vậy, cơ chế chỉ duy trì trạng thái chống phát lại trong thời gian tiến trình hoạt động; dữ liệu theo dõi sẽ mất khi ứng dụng khởi động lại. Đây là giới hạn của phiên bản hiện tại, chưa phải cơ chế lưu trạng thái chống phát lại bền vững qua các lần khởi động.
 
 Các chi tiết về trình tự trao đổi khóa, định dạng thông điệp và quy tắc truyền dữ liệu được trình bày riêng trong tài liệu `protocol.md`.

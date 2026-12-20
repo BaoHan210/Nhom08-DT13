@@ -1,0 +1,512 @@
+test_canonical_aad (test_aad.TestMessageAAD.test_canonical_aad) ... ok
+test_changed_receiver (test_aad.TestMessageAAD.test_changed_receiver) ... ok
+test_changed_sender (test_aad.TestMessageAAD.test_changed_sender) ... ok
+test_correct_aad (test_aad.TestMessageAAD.test_correct_aad) ... ok
+test_invalid_aad_type (test_aad.TestMessageAAD.test_invalid_aad_type) ... ok
+test_invalid_client_id (test_aad.TestMessageAAD.test_invalid_client_id) ... ok
+test_json_schema_unchanged (test_aad.TestMessageAAD.test_json_schema_unchanged) ... ok
+test_legacy_ciphertext_rejected_with_aad (test_aad.TestMessageAAD.test_legacy_ciphertext_rejected_with_aad) ... ok
+test_missing_aad_on_decrypt (test_aad.TestMessageAAD.test_missing_aad_on_decrypt) ... ok
+test_reverse_direction_valid (test_aad.TestMessageAAD.test_reverse_direction_valid) ... ok
+test_swapped_direction (test_aad.TestMessageAAD.test_swapped_direction) ... ok
+test_wrong_aad (test_aad.TestMessageAAD.test_wrong_aad) ... ok
+test_authenticated_invalid_utf8 (test_aes_gcm_cv12.TestAESGCMCV12.test_authenticated_invalid_utf8) ... ok
+test_authentication_tag_length (test_aes_gcm_cv12.TestAESGCMCV12.test_authentication_tag_length) ... ok
+test_ciphertext_shorter_than_tag (test_aes_gcm_cv12.TestAESGCMCV12.test_ciphertext_shorter_than_tag) ... ok
+test_invalid_ciphertext_type (test_aes_gcm_cv12.TestAESGCMCV12.test_invalid_ciphertext_type) ... ok
+test_invalid_decryption_key_length (test_aes_gcm_cv12.TestAESGCMCV12.test_invalid_decryption_key_length) ... ok
+test_invalid_key_type (test_aes_gcm_cv12.TestAESGCMCV12.test_invalid_key_type) ... ok
+test_invalid_nonce_length (test_aes_gcm_cv12.TestAESGCMCV12.test_invalid_nonce_length) ... ok
+test_invalid_nonce_type (test_aes_gcm_cv12.TestAESGCMCV12.test_invalid_nonce_type) ... ok
+test_invalid_plaintext_type (test_aes_gcm_cv12.TestAESGCMCV12.test_invalid_plaintext_type) ... ok
+test_long_unicode_message (test_aes_gcm_cv12.TestAESGCMCV12.test_long_unicode_message) ... ok
+test_modified_nonce (test_aes_gcm_cv12.TestAESGCMCV12.test_modified_nonce) ... ok
+test_truncated_ciphertext (test_aes_gcm_cv12.TestAESGCMCV12.test_truncated_ciphertext) ... ok
+test_nist_aes256_gcm_test_case_14 (test_aes_gcm_kat.TestAES256GCMNISTKAT.test_nist_aes256_gcm_test_case_14) ... ok
+test_connection_refused (test_client.TestClient.test_connection_refused) ... ok
+test_disconnect_and_reconnect (test_client.TestClient.test_disconnect_and_reconnect) ... ok
+test_duplicate_id (test_client.TestClient.test_duplicate_id) ... ok
+test_invalid_inputs (test_client.TestClient.test_invalid_inputs) ... ok
+test_invalid_sender_and_plaintext_rejected (test_client.TestClient.test_invalid_sender_and_plaintext_rejected) ... ok
+test_message_blocked_before_secure_session (test_client.TestClient.test_message_blocked_before_secure_session) ... ok
+test_recipient_not_found (test_client.TestClient.test_recipient_not_found) ... ok
+test_register_a_and_b (test_client.TestClient.test_register_a_and_b) ... ok
+test_relay_public_key_both_directions (test_client.TestClient.test_relay_public_key_both_directions) ... ok
+test_send_before_registration (test_client.TestClient.test_send_before_registration) ... ok
+test_server_closes_connection (test_client.TestClient.test_server_closes_connection) ... ok
+test_bidirectional_messages (test_client_integration.TestSecureClient.test_bidirectional_messages) ... ok
+test_block_before_verification (test_client_integration.TestSecureClient.test_block_before_verification) ... ok
+test_disconnect_clears_keys (test_client_integration.TestSecureClient.test_disconnect_clears_keys) ... ok
+test_fresh_nonce_each_send (test_client_integration.TestSecureClient.test_fresh_nonce_each_send) ... ok
+test_key_exchange_and_verification (test_client_integration.TestSecureClient.test_key_exchange_and_verification) ... ok
+test_legacy_message_without_aad_rejected (test_client_integration.TestSecureClient.test_legacy_message_without_aad_rejected) ... ok
+test_modified_ciphertext_rejected (test_client_integration.TestSecureClient.test_modified_ciphertext_rejected) ... ok
+test_receive_before_verification (test_client_integration.TestSecureClient.test_receive_before_verification) ... ok
+test_relay_only_ciphertext (test_client_integration.TestSecureClient.test_relay_only_ciphertext) ... ok
+test_wrong_aad_rejected (test_client_integration.TestSecureClient.test_wrong_aad_rejected) ... ok
+test_wrong_fingerprint_stops_session (test_client_integration.TestSecureClient.test_wrong_fingerprint_stops_session) ... ok
+test_wrong_key_rejected (test_client_integration.TestSecureClient.test_wrong_key_rejected) ... ok
+test_disconnect_clears_received_nonces (test_client_replay_cv17.TestReplayClient.test_disconnect_clears_received_nonces) ... ok
+test_duplicate_rejected_without_plaintext (test_client_replay_cv17.TestReplayClient.test_duplicate_rejected_without_plaintext) ... ok
+test_first_message_accepted (test_client_replay_cv17.TestReplayClient.test_first_message_accepted) ... ok
+test_invalid_ciphertext_does_not_reserve_nonce (test_client_replay_cv17.TestReplayClient.test_invalid_ciphertext_does_not_reserve_nonce) ... ok
+test_old_ciphertext_invalid_with_new_key (test_client_replay_cv17.TestReplayClient.test_old_ciphertext_invalid_with_new_key) ... ok
+test_same_text_new_nonce_accepted (test_client_replay_cv17.TestReplayClient.test_same_text_new_nonce_accepted) ... ok
+test_valid_message_after_replay (test_client_replay_cv17.TestReplayClient.test_valid_message_after_replay) ... ok
+test_ui_warning_and_continue_receiving (test_client_replay_cv17.TestReplayController.test_ui_warning_and_continue_receiving) ... ok
+test_b_first_error_resets_ui (test_client_ui_cv12.TestGUIIntegration.test_b_first_error_resets_ui) ... ok
+test_connection_refused (test_client_ui_cv12.TestGUIIntegration.test_connection_refused) ... ok
+test_duplicate_id (test_client_ui_cv12.TestGUIIntegration.test_duplicate_id) ... ok
+test_peer_disconnect_error_resets_ui (test_client_ui_cv12.TestGUIIntegration.test_peer_disconnect_error_resets_ui) ... ok
+test_two_way_messages_and_disconnect (test_client_ui_cv12.TestGUIIntegration.test_two_way_messages_and_disconnect) ... ok
+test_wrong_fingerprint_blocks_send (test_client_ui_cv12.TestGUIIntegration.test_wrong_fingerprint_blocks_send) ... Relay Server TLS đang lắng nghe tại 127.0.0.1:58755
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58759
+Client kết nối TLS từ ('127.0.0.1', 58760)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58759.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58760)
+Client kết nối TLS từ ('127.0.0.1', 58761)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58759.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58761)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58763
+Client kết nối TLS từ ('127.0.0.1', 58764)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58763.
+Client kết nối TLS từ ('127.0.0.1', 58765)
+Client chưa đăng ký đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58765)
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58764)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58767
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58769
+Client kết nối TLS từ ('127.0.0.1', 58770)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58769.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58770)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58772
+Client kết nối TLS từ ('127.0.0.1', 58773)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58772.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58773)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58775
+Client kết nối TLS từ ('127.0.0.1', 58776)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58775.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58776)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58778
+Client kết nối TLS từ ('127.0.0.1', 58779)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58778.
+Client kết nối TLS từ ('127.0.0.1', 58780)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58778.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58780)
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58779)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58782
+Client kết nối TLS từ ('127.0.0.1', 58783)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58782.
+Client kết nối TLS từ ('127.0.0.1', 58784)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58782.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58783)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58784)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58786
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58788
+Client kết nối TLS từ ('127.0.0.1', 58789)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58788.
+Lỗi kết nối Client A: [WinError 10053] An established connection was aborted by the software in your host machine
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58789)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58791
+Client kết nối TLS từ ('127.0.0.1', 58792)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58791.
+Client kết nối TLS từ ('127.0.0.1', 58793)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58791.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58792)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58793)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58795
+Client kết nối TLS từ ('127.0.0.1', 58796)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58795.
+Client kết nối TLS từ ('127.0.0.1', 58797)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58795.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58797)
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58796)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58799
+Client kết nối TLS từ ('127.0.0.1', 58800)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58799.
+Client kết nối TLS từ ('127.0.0.1', 58801)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58799.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58800)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58801)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58804
+Client kết nối TLS từ ('127.0.0.1', 58805)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58804.
+Client kết nối TLS từ ('127.0.0.1', 58806)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58804.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58806)
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58805)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58808
+Client kết nối TLS từ ('127.0.0.1', 58809)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58808.
+Client kết nối TLS từ ('127.0.0.1', 58810)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58808.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58810)
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58809)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58812
+Client kết nối TLS từ ('127.0.0.1', 58813)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58812.
+Client kết nối TLS từ ('127.0.0.1', 58814)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58812.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58813)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58814)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58816
+Client kết nối TLS từ ('127.0.0.1', 58817)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58816.
+Client kết nối TLS từ ('127.0.0.1', 58818)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58816.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58818)
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58817)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58820
+Client kết nối TLS từ ('127.0.0.1', 58821)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58820.
+Client kết nối TLS từ ('127.0.0.1', 58822)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58820.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58821)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58822)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58824
+Client kết nối TLS từ ('127.0.0.1', 58825)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58824.
+Client kết nối TLS từ ('127.0.0.1', 58826)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58824.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58825)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58826)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58828
+Client kết nối TLS từ ('127.0.0.1', 58829)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58828.
+Client kết nối TLS từ ('127.0.0.1', 58830)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58828.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58830)
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58829)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58832
+Client kết nối TLS từ ('127.0.0.1', 58833)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58832.
+Client kết nối TLS từ ('127.0.0.1', 58834)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58832.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58833)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58834)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58836
+Client kết nối TLS từ ('127.0.0.1', 58837)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58836.
+Client kết nối TLS từ ('127.0.0.1', 58838)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58836.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58838)
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58837)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58854
+Client kết nối TLS từ ('127.0.0.1', 58855)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58854.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58855)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58857
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58861
+Client kết nối TLS từ ('127.0.0.1', 58862)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58861.
+Client kết nối TLS từ ('127.0.0.1', 58863)
+Client chưa đăng ký đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58863)
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58862)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:58865
+Client kết nối TLS từ ('127.0.0.1', 58866)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:58865.
+Client kết nối TLS từ ('127.0.0.1', 55158)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:58865.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 55158)
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 58866)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:55160
+Client kết nối TLS từ ('127.0.0.1', 55161)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:55160.
+Client kết nối TLS từ ('127.0.0.1', 55162)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:55160.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 55161)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 55162)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:55164
+Client kết nối TLS từ ('127.0.0.1', 55165)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:55164.
+Client kết nối TLS từ ('127.0.0.1', 55166)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:55164.
+[VERIFY ERROR] ClientError('Fingerprint không khớp; đã dừng phiên.')
+ok
+test_connect_callback_error (test_client_ui_cv12.TestUI.test_connect_callback_error) ... ok
+test_empty_message_ignored (test_client_ui_cv12.TestUI.test_empty_message_ignored) ... ok
+test_initial_lock (test_client_ui_cv12.TestUI.test_initial_lock) ... ok
+test_invalid_connection_input (test_client_ui_cv12.TestUI.test_invalid_connection_input) ... ok
+test_invalid_fingerprint_input (test_client_ui_cv12.TestUI.test_invalid_fingerprint_input) ... ok
+test_send_callback_error (test_client_ui_cv12.TestUI.test_send_callback_error) ... ok
+test_encrypt_a_to_b (test_crypto_integration.TestCryptoIntegration.test_encrypt_a_to_b) ... ok
+test_encrypt_b_to_a (test_crypto_integration.TestCryptoIntegration.test_encrypt_b_to_a) ... ok
+test_encrypted_json_integration (test_crypto_integration.TestCryptoIntegration.test_encrypted_json_integration) ... ok
+test_invalid_fingerprint (test_crypto_integration.TestCryptoIntegration.test_invalid_fingerprint) ... ok
+test_modified_ciphertext (test_crypto_integration.TestCryptoIntegration.test_modified_ciphertext) ... ok
+test_same_session_key (test_crypto_integration.TestCryptoIntegration.test_same_session_key) ... ok
+test_session_key_length (test_crypto_integration.TestCryptoIntegration.test_session_key_length) ... ok
+test_wrong_session_key (test_crypto_integration.TestCryptoIntegration.test_wrong_session_key) ... ok
+test_fresh_nonce (test_crypto_replay_cv17.TestCryptoReplayCV17.test_fresh_nonce) ... ok
+test_invalid_nonce_base64 (test_crypto_replay_cv17.TestCryptoReplayCV17.test_invalid_nonce_base64) ... ok
+test_invalid_nonce_length (test_crypto_replay_cv17.TestCryptoReplayCV17.test_invalid_nonce_length) ... ok
+test_modified_nonce_in_message (test_crypto_replay_cv17.TestCryptoReplayCV17.test_modified_nonce_in_message) ... ok
+test_nonce_json_roundtrip (test_crypto_replay_cv17.TestCryptoReplayCV17.test_nonce_json_roundtrip) ... ok
+test_same_plaintext_different_nonce (test_crypto_replay_cv17.TestCryptoReplayCV17.test_same_plaintext_different_nonce) ... ok
+test_empty_message (test_encryption.TestEncryption.test_empty_message) ... ok
+test_encrypt_decrypt (test_encryption.TestEncryption.test_encrypt_decrypt) ... ok
+test_invalid_key (test_encryption.TestEncryption.test_invalid_key) ... ok
+test_modified_ciphertext (test_encryption.TestEncryption.test_modified_ciphertext) ... ok
+test_modified_tag (test_encryption.TestEncryption.test_modified_tag) ... ok
+test_nonce_length (test_encryption.TestEncryption.test_nonce_length) ... ok
+test_unique_nonce (test_encryption.TestEncryption.test_unique_nonce) ... ok
+test_wrong_key (test_encryption.TestEncryption.test_wrong_key) ... ok
+test_fingerprint (test_fingerprint.TestFingerprint.test_fingerprint) ... ok
+test_key_exchange (test_key_exchange.TestKeyExchange.test_key_exchange) ... ok
+test_base64_roundtrip (test_message_format.TestMessageFormat.test_base64_roundtrip) ... ok
+test_encrypted_message (test_message_format.TestMessageFormat.test_encrypted_message) ... ok
+test_encryption_integration (test_message_format.TestMessageFormat.test_encryption_integration) ... ok
+test_error_message (test_message_format.TestMessageFormat.test_error_message) ... ok
+test_invalid_base64 (test_message_format.TestMessageFormat.test_invalid_base64) ... ok
+test_invalid_client_id (test_message_format.TestMessageFormat.test_invalid_client_id) ... ok
+test_invalid_json (test_message_format.TestMessageFormat.test_invalid_json) ... ok
+test_invalid_message_type (test_message_format.TestMessageFormat.test_invalid_message_type) ... ok
+test_invalid_nonce (test_message_format.TestMessageFormat.test_invalid_nonce) ... ok
+test_json_roundtrip (test_message_format.TestMessageFormat.test_json_roundtrip) ... ok
+test_key_exchange_message (test_message_format.TestMessageFormat.test_key_exchange_message) ... ok
+test_oversized_frame (test_message_format.TestMessageFormat.test_oversized_frame) ... ok
+test_oversized_payload (test_message_format.TestMessageFormat.test_oversized_payload) ... ok
+test_register_message (test_message_format.TestMessageFormat.test_register_message) ... ok
+test_registered_message (test_message_format.TestMessageFormat.test_registered_message) ... ok
+test_tcp_send_receive (test_message_format.TestMessageFormat.test_tcp_send_receive) ... ok
+test_zero_length_frame (test_message_format.TestMessageFormat.test_zero_length_frame) ... ok
+test_client_cannot_send_to_itself (test_relay.TestRelay.test_client_cannot_send_to_itself) ... ok
+test_extra_field_is_rejected (test_relay.TestRelay.test_extra_field_is_rejected) ... ok
+test_forward_failure (test_relay.TestRelay.test_forward_failure) ... ok
+test_forward_valid_payload_unchanged (test_relay.TestRelay.test_forward_valid_payload_unchanged) ... ok
+test_invalid_json (test_relay.TestRelay.test_invalid_json) ... ok
+test_invalid_receiver (test_relay.TestRelay.test_invalid_receiver) ... ok
+test_json_must_be_object (test_relay.TestRelay.test_json_must_be_object) ... ok
+test_sender_mismatch (test_relay.TestRelay.test_sender_mismatch) ... ok
+test_unsupported_message_type (test_relay.TestRelay.test_unsupported_message_type) ... ok
+test_relay_forwards_ciphertext_without_plaintext (test_replay_integration.TestRelayCiphertextForwarding.test_relay_forwards_ciphertext_without_plaintext) ... ok
+test_bidirectional_e2ee_and_replay_through_tls_relay (test_replay_integration.TestReplayIntegration.test_bidirectional_e2ee_and_replay_through_tls_relay) ... ok
+test_accepts_matching_fingerprints_on_both_sides (test_session_key.TestSessionKey.test_accepts_matching_fingerprints_on_both_sides) ... ok
+test_both_sides_derive_same_32_byte_session_key (test_session_key.TestSessionKey.test_both_sides_derive_same_32_byte_session_key) ... ok
+test_rejects_public_key_with_invalid_length (test_session_key.TestSessionKey.test_rejects_public_key_with_invalid_length) ... ok
+test_rejects_wrong_fingerprint_when_deriving_session_key (test_session_key.TestSessionKey.test_rejects_wrong_fingerprint_when_deriving_session_key) ... ok
+test_hostname_mismatch_is_rejected (test_tls_integration.TestTLSCertificateVerification.test_hostname_mismatch_is_rejected) ... ok
+test_untrusted_certificate_is_rejected (test_tls_integration.TestTLSCertificateVerification.test_untrusted_certificate_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 126 tests in 9.443s
+
+OK
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 55165)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 55166)
+Relay Server đã dừng.
+Relay Server đã dừng.
+===== KIỂM THỬ FINGERPRINT SHA-256 =====
+
+Fingerprint Client A:
+b9e7 bb72 1d5e c23d 7357 a4ac bbe7 91c5 b4bc 031d cd3c 16b9 b629 578d d7c3 8d4d
+
+Fingerprint Client B:
+0088 cb5b a016 bf6a 253a 1132 b0b9 537f fda4 a0a3 3562 b9d9 f159 529a 6b67 db6d
+
+--- TC03: Fingerprint đúng ---
+[PASS] Fingerprint đúng được chấp nhận
+
+--- TC04: Fingerprint sai ---
+[PASS] Fingerprint sai bị từ chối
+
+--- Kiểm tra fingerprint sai định dạng ---
+[PASS] Fingerprint sai độ dài bị từ chối
+[PASS] Fingerprint sai ký tự bị từ chối
+
+===== KIỂM THỬ THÀNH CÔNG =====
+===== KIỂM THỬ TRAO ĐỔI KHÓA ECDH =====
+[OK] Client A sinh cặp khóa thành công
+[OK] Client B sinh cặp khóa thành công
+[OK] Chuyển Public Key sang Base64 thành công
+[OK] Hai Client nhận và khôi phục khóa công khai
+Độ dài Shared Secret A: 32 bytes
+Độ dài Shared Secret B: 32 bytes
+[PASS] Hai Shared Secret giống nhau
+===== KIỂM THỬ THÀNH CÔNG =====
+Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmpnq6a8h85\server.key
+Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmpnq6a8h85\server.crt
+SAN DNS: localhost
+SAN IP: 127.0.0.1
+Chỉ sử dụng cho môi trường phát triển.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:55176
+Client kết nối TLS từ ('127.0.0.1', 55177)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:55176.
+Client kết nối TLS từ ('127.0.0.1', 55178)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:55176.
+Client A đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 55177)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 55178)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmpmmk7s43u\trusted.key
+Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmpmmk7s43u\trusted.crt
+SAN DNS: localhost
+SAN IP: 127.0.0.1
+Chỉ sử dụng cho môi trường phát triển.
+Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmpmmk7s43u\untrusted.key
+Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmpmmk7s43u\untrusted.crt
+SAN DNS: localhost
+SAN IP: 127.0.0.1
+Chỉ sử dụng cho môi trường phát triển.
+Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmpmmk7s43u\wrong-host.key
+Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmpmmk7s43u\wrong-host.crt
+SAN DNS: wrong.example
+SAN IP: (không có)
+Chỉ sử dụng cho môi trường phát triển.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:55180
+Kết nối từ ('127.0.0.1', 55181) bị đóng: [WinError 10054] An existing connection was forcibly closed by the remote host
+Client ngắt kết nối: ('127.0.0.1', 55181)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:55183
+Kết nối từ ('127.0.0.1', 55184) bị đóng: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:1081)
+Client ngắt kết nối: ('127.0.0.1', 55184)
+Relay Server đã dừng.
+Relay Server đã dừng.

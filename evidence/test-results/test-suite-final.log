@@ -59,309 +59,309 @@ test_connection_refused (test_client_ui_cv12.TestGUIIntegration.test_connection_
 test_duplicate_id (test_client_ui_cv12.TestGUIIntegration.test_duplicate_id) ... ok
 test_peer_disconnect_error_resets_ui (test_client_ui_cv12.TestGUIIntegration.test_peer_disconnect_error_resets_ui) ... ok
 test_two_way_messages_and_disconnect (test_client_ui_cv12.TestGUIIntegration.test_two_way_messages_and_disconnect) ... ok
-test_wrong_fingerprint_blocks_send (test_client_ui_cv12.TestGUIIntegration.test_wrong_fingerprint_blocks_send) ... Relay Server TLS đang lắng nghe tại 127.0.0.1:59656
+test_wrong_fingerprint_blocks_send (test_client_ui_cv12.TestGUIIntegration.test_wrong_fingerprint_blocks_send) ... Relay Server TLS đang lắng nghe tại 127.0.0.1:56571
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59660
-Client kết nối TLS từ ('127.0.0.1', 59661)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56575
+Client kết nối TLS từ ('127.0.0.1', 56576)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59660.
+Client A đã kết nối TLS đến 127.0.0.1:56575.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59661)
-Client kết nối TLS từ ('127.0.0.1', 59662)
+Client ngắt kết nối: ('127.0.0.1', 56576)
+Client kết nối TLS từ ('127.0.0.1', 56577)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59660.
+Client A đã kết nối TLS đến 127.0.0.1:56575.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59662)
+Client ngắt kết nối: ('127.0.0.1', 56577)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59664
-Client kết nối TLS từ ('127.0.0.1', 59665)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56579
+Client kết nối TLS từ ('127.0.0.1', 56580)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59664.
-Client kết nối TLS từ ('127.0.0.1', 59666)
+Client A đã kết nối TLS đến 127.0.0.1:56579.
+Client kết nối TLS từ ('127.0.0.1', 56581)
 Client chưa đăng ký đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59666)
+Client ngắt kết nối: ('127.0.0.1', 56581)
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59665)
+Client ngắt kết nối: ('127.0.0.1', 56580)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59668
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56583
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59670
-Client kết nối TLS từ ('127.0.0.1', 59671)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56585
+Client kết nối TLS từ ('127.0.0.1', 56586)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59670.
+Client A đã kết nối TLS đến 127.0.0.1:56585.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59671)
+Client ngắt kết nối: ('127.0.0.1', 56586)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59673
-Client kết nối TLS từ ('127.0.0.1', 59674)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56588
+Client kết nối TLS từ ('127.0.0.1', 56589)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59673.
+Client A đã kết nối TLS đến 127.0.0.1:56588.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59674)
+Client ngắt kết nối: ('127.0.0.1', 56589)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59676
-Client kết nối TLS từ ('127.0.0.1', 59677)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56591
+Client kết nối TLS từ ('127.0.0.1', 56592)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59676.
+Client A đã kết nối TLS đến 127.0.0.1:56591.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59677)
+Client ngắt kết nối: ('127.0.0.1', 56592)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59679
-Client kết nối TLS từ ('127.0.0.1', 59680)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56594
+Client kết nối TLS từ ('127.0.0.1', 56595)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59679.
-Client kết nối TLS từ ('127.0.0.1', 59681)
+Client A đã kết nối TLS đến 127.0.0.1:56594.
+Client kết nối TLS từ ('127.0.0.1', 56596)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59679.
+Client B đã kết nối TLS đến 127.0.0.1:56594.
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59681)
+Client ngắt kết nối: ('127.0.0.1', 56596)
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59680)
+Client ngắt kết nối: ('127.0.0.1', 56595)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59683
-Client kết nối TLS từ ('127.0.0.1', 59684)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56598
+Client kết nối TLS từ ('127.0.0.1', 56599)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59683.
-Client kết nối TLS từ ('127.0.0.1', 59685)
+Client A đã kết nối TLS đến 127.0.0.1:56598.
+Client kết nối TLS từ ('127.0.0.1', 56600)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59683.
+Client B đã kết nối TLS đến 127.0.0.1:56598.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59684)
+Client ngắt kết nối: ('127.0.0.1', 56599)
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59685)
+Client ngắt kết nối: ('127.0.0.1', 56600)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59687
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56602
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59689
-Client kết nối TLS từ ('127.0.0.1', 59690)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56604
+Client kết nối TLS từ ('127.0.0.1', 56605)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59689.
+Client A đã kết nối TLS đến 127.0.0.1:56604.
 Lỗi kết nối Client A: [WinError 10053] An established connection was aborted by the software in your host machine
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59690)
+Client ngắt kết nối: ('127.0.0.1', 56605)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59692
-Client kết nối TLS từ ('127.0.0.1', 59693)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56607
+Client kết nối TLS từ ('127.0.0.1', 56608)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59692.
-Client kết nối TLS từ ('127.0.0.1', 59694)
+Client A đã kết nối TLS đến 127.0.0.1:56607.
+Client kết nối TLS từ ('127.0.0.1', 56609)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59692.
+Client B đã kết nối TLS đến 127.0.0.1:56607.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59693)
+Client ngắt kết nối: ('127.0.0.1', 56608)
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59694)
+Client ngắt kết nối: ('127.0.0.1', 56609)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59696
-Client kết nối TLS từ ('127.0.0.1', 59697)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56611
+Client kết nối TLS từ ('127.0.0.1', 56612)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59696.
-Client kết nối TLS từ ('127.0.0.1', 59698)
+Client A đã kết nối TLS đến 127.0.0.1:56611.
+Client kết nối TLS từ ('127.0.0.1', 56613)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59696.
+Client B đã kết nối TLS đến 127.0.0.1:56611.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59697)
+Client ngắt kết nối: ('127.0.0.1', 56612)
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59698)
+Client ngắt kết nối: ('127.0.0.1', 56613)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59700
-Client kết nối TLS từ ('127.0.0.1', 59701)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56615
+Client kết nối TLS từ ('127.0.0.1', 56616)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59700.
-Client kết nối TLS từ ('127.0.0.1', 59702)
+Client A đã kết nối TLS đến 127.0.0.1:56615.
+Client kết nối TLS từ ('127.0.0.1', 56617)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59700.
+Client B đã kết nối TLS đến 127.0.0.1:56615.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 56617)
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59701)
-Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59702)
+Client ngắt kết nối: ('127.0.0.1', 56616)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59704
-Client kết nối TLS từ ('127.0.0.1', 59705)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56619
+Client kết nối TLS từ ('127.0.0.1', 56620)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59704.
-Client kết nối TLS từ ('127.0.0.1', 59706)
+Client A đã kết nối TLS đến 127.0.0.1:56619.
+Client kết nối TLS từ ('127.0.0.1', 56621)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59704.
+Client B đã kết nối TLS đến 127.0.0.1:56619.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 56621)
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59705)
-Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59706)
+Client ngắt kết nối: ('127.0.0.1', 56620)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59708
-Client kết nối TLS từ ('127.0.0.1', 59709)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56623
+Client kết nối TLS từ ('127.0.0.1', 56624)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59708.
-Client kết nối TLS từ ('127.0.0.1', 59710)
+Client A đã kết nối TLS đến 127.0.0.1:56623.
+Client kết nối TLS từ ('127.0.0.1', 56625)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59708.
-Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59710)
+Client B đã kết nối TLS đến 127.0.0.1:56623.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59709)
-Relay Server đã dừng.
-Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59712
-Client kết nối TLS từ ('127.0.0.1', 59713)
-Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59712.
-Client kết nối TLS từ ('127.0.0.1', 59714)
-Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59712.
+Client ngắt kết nối: ('127.0.0.1', 56624)
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59714)
+Client ngắt kết nối: ('127.0.0.1', 56625)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56627
+Client kết nối TLS từ ('127.0.0.1', 56628)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:56627.
+Client kết nối TLS từ ('127.0.0.1', 56629)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:56627.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 56629)
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59713)
+Client ngắt kết nối: ('127.0.0.1', 56628)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59716
-Client kết nối TLS từ ('127.0.0.1', 59717)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56631
+Client kết nối TLS từ ('127.0.0.1', 56632)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59716.
-Client kết nối TLS từ ('127.0.0.1', 59718)
+Client A đã kết nối TLS đến 127.0.0.1:56631.
+Client kết nối TLS từ ('127.0.0.1', 56633)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59716.
-Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59718)
+Client B đã kết nối TLS đến 127.0.0.1:56631.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59717)
+Client ngắt kết nối: ('127.0.0.1', 56632)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 56633)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59720
-Client kết nối TLS từ ('127.0.0.1', 59721)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56635
+Client kết nối TLS từ ('127.0.0.1', 56636)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59720.
-Client kết nối TLS từ ('127.0.0.1', 59722)
+Client A đã kết nối TLS đến 127.0.0.1:56635.
+Client kết nối TLS từ ('127.0.0.1', 56637)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59720.
+Client B đã kết nối TLS đến 127.0.0.1:56635.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 56637)
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59721)
-Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59722)
+Client ngắt kết nối: ('127.0.0.1', 56636)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59724
-Client kết nối TLS từ ('127.0.0.1', 59725)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56639
+Client kết nối TLS từ ('127.0.0.1', 56640)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59724.
-Client kết nối TLS từ ('127.0.0.1', 59726)
+Client A đã kết nối TLS đến 127.0.0.1:56639.
+Client kết nối TLS từ ('127.0.0.1', 56641)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59724.
-Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59726)
+Client B đã kết nối TLS đến 127.0.0.1:56639.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59725)
-Relay Server đã dừng.
-Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59728
-Client kết nối TLS từ ('127.0.0.1', 59729)
-Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59728.
-Client kết nối TLS từ ('127.0.0.1', 59730)
-Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59728.
+Client ngắt kết nối: ('127.0.0.1', 56640)
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59730)
+Client ngắt kết nối: ('127.0.0.1', 56641)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56643
+Client kết nối TLS từ ('127.0.0.1', 56644)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:56643.
+Client kết nối TLS từ ('127.0.0.1', 56645)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:56643.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59729)
-Relay Server đã dừng.
-Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59732
-Client kết nối TLS từ ('127.0.0.1', 59733)
-Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59732.
-Client kết nối TLS từ ('127.0.0.1', 59734)
-Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59732.
+Client ngắt kết nối: ('127.0.0.1', 56644)
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59734)
+Client ngắt kết nối: ('127.0.0.1', 56645)
+Relay Server đã dừng.
+Relay Server đã dừng.
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56647
+Client kết nối TLS từ ('127.0.0.1', 56648)
+Client A đã đăng ký thành công.
+Client A đã kết nối TLS đến 127.0.0.1:56647.
+Client kết nối TLS từ ('127.0.0.1', 56649)
+Client B đã đăng ký thành công.
+Client B đã kết nối TLS đến 127.0.0.1:56647.
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 56649)
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59733)
+Client ngắt kết nối: ('127.0.0.1', 56648)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59736
-Client kết nối TLS từ ('127.0.0.1', 59737)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56651
+Client kết nối TLS từ ('127.0.0.1', 56652)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59736.
-Client kết nối TLS từ ('127.0.0.1', 59738)
+Client A đã kết nối TLS đến 127.0.0.1:56651.
+Client kết nối TLS từ ('127.0.0.1', 56653)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59736.
+Client B đã kết nối TLS đến 127.0.0.1:56651.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59737)
+Client ngắt kết nối: ('127.0.0.1', 56652)
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59738)
+Client ngắt kết nối: ('127.0.0.1', 56653)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59754
-Client kết nối TLS từ ('127.0.0.1', 59755)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56671
+Client kết nối TLS từ ('127.0.0.1', 56672)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59754.
+Client B đã kết nối TLS đến 127.0.0.1:56671.
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59755)
+Client ngắt kết nối: ('127.0.0.1', 56672)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59757
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56674
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59763
-Client kết nối TLS từ ('127.0.0.1', 59764)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56678
+Client kết nối TLS từ ('127.0.0.1', 56679)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59763.
-Client kết nối TLS từ ('127.0.0.1', 59765)
+Client A đã kết nối TLS đến 127.0.0.1:56678.
+Client kết nối TLS từ ('127.0.0.1', 56680)
 Client chưa đăng ký đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59765)
+Client ngắt kết nối: ('127.0.0.1', 56680)
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59764)
+Client ngắt kết nối: ('127.0.0.1', 56679)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59767
-Client kết nối TLS từ ('127.0.0.1', 59768)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56682
+Client kết nối TLS từ ('127.0.0.1', 56683)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59767.
-Client kết nối TLS từ ('127.0.0.1', 59769)
+Client A đã kết nối TLS đến 127.0.0.1:56682.
+Client kết nối TLS từ ('127.0.0.1', 56684)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59767.
+Client B đã kết nối TLS đến 127.0.0.1:56682.
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59769)
+Client ngắt kết nối: ('127.0.0.1', 56684)
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59768)
+Client ngắt kết nối: ('127.0.0.1', 56683)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59771
-Client kết nối TLS từ ('127.0.0.1', 59772)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56686
+Client kết nối TLS từ ('127.0.0.1', 56687)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59771.
-Client kết nối TLS từ ('127.0.0.1', 59773)
+Client A đã kết nối TLS đến 127.0.0.1:56686.
+Client kết nối TLS từ ('127.0.0.1', 56688)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59771.
+Client B đã kết nối TLS đến 127.0.0.1:56686.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59772)
+Client ngắt kết nối: ('127.0.0.1', 56687)
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59773)
+Client ngắt kết nối: ('127.0.0.1', 56688)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59775
-Client kết nối TLS từ ('127.0.0.1', 59776)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56690
+Client kết nối TLS từ ('127.0.0.1', 56691)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59775.
-Client kết nối TLS từ ('127.0.0.1', 59777)
+Client A đã kết nối TLS đến 127.0.0.1:56690.
+Client kết nối TLS từ ('127.0.0.1', 56692)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59775.
+Client B đã kết nối TLS đến 127.0.0.1:56690.
 [VERIFY ERROR] ClientError('Fingerprint không khớp; đã dừng phiên.')
 ok
 test_connect_callback_error (test_client_ui_cv12.TestUI.test_connect_callback_error) ... ok
@@ -430,22 +430,22 @@ test_hostname_mismatch_is_rejected (test_tls_integration.TestTLSCertificateVerif
 test_untrusted_certificate_is_rejected (test_tls_integration.TestTLSCertificateVerification.test_untrusted_certificate_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 126 tests in 8.953s
+Ran 126 tests in 9.253s
 
 OK
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59776)
+Client ngắt kết nối: ('127.0.0.1', 56691)
 Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59777)
+Client ngắt kết nối: ('127.0.0.1', 56692)
 Relay Server đã dừng.
 Relay Server đã dừng.
 ===== KIỂM THỬ FINGERPRINT SHA-256 =====
 
 Fingerprint Client A:
-5101 d249 706e 3cb9 8742 cd76 263d 17d3 c528 74c0 4c49 163d 587b 8f55 f84f 1a53
+2d95 78e3 6035 4504 b87b e46d 30d0 bfb6 3ac8 1e1f 271e 39ac a359 2300 3a45 da88
 
 Fingerprint Client B:
-6655 8b0b f6b7 4283 668b 096b f141 943a cf76 1c82 21aa 058f a50c 555e b498 006a
+244d 45d4 a7da fd7e d501 ed49 1250 ad77 55ff 83c9 1a60 5a08 2465 ee94 588a f9c7
 
 --- TC03: Fingerprint đúng ---
 [PASS] Fingerprint đúng được chấp nhận
@@ -467,46 +467,46 @@ Fingerprint Client B:
 Độ dài Shared Secret B: 32 bytes
 [PASS] Hai Shared Secret giống nhau
 ===== KIỂM THỬ THÀNH CÔNG =====
-Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmp3a2zoh_1\server.key
-Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmp3a2zoh_1\server.crt
+Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmphfrfxlvn\server.key
+Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmphfrfxlvn\server.crt
 SAN DNS: localhost
 SAN IP: 127.0.0.1
 Chỉ sử dụng cho môi trường phát triển.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59787
-Client kết nối TLS từ ('127.0.0.1', 59788)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56702
+Client kết nối TLS từ ('127.0.0.1', 56703)
 Client A đã đăng ký thành công.
-Client A đã kết nối TLS đến 127.0.0.1:59787.
-Client kết nối TLS từ ('127.0.0.1', 59789)
+Client A đã kết nối TLS đến 127.0.0.1:56702.
+Client kết nối TLS từ ('127.0.0.1', 56704)
 Client B đã đăng ký thành công.
-Client B đã kết nối TLS đến 127.0.0.1:59787.
-Client B đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59789)
+Client B đã kết nối TLS đến 127.0.0.1:56702.
 Client A đã ngắt kết nối.
-Client ngắt kết nối: ('127.0.0.1', 59788)
+Client ngắt kết nối: ('127.0.0.1', 56703)
+Client B đã ngắt kết nối.
+Client ngắt kết nối: ('127.0.0.1', 56704)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmpboc0eybr\trusted.key
-Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmpboc0eybr\trusted.crt
+Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmpwpiz0y9i\trusted.key
+Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmpwpiz0y9i\trusted.crt
 SAN DNS: localhost
 SAN IP: 127.0.0.1
 Chỉ sử dụng cho môi trường phát triển.
-Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmpboc0eybr\untrusted.key
-Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmpboc0eybr\untrusted.crt
+Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmpwpiz0y9i\untrusted.key
+Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmpwpiz0y9i\untrusted.crt
 SAN DNS: localhost
 SAN IP: 127.0.0.1
 Chỉ sử dụng cho môi trường phát triển.
-Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmpboc0eybr\wrong-host.key
-Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmpboc0eybr\wrong-host.crt
+Đã tạo khóa riêng: C:\Users\DELL\AppData\Local\Temp\tmpwpiz0y9i\wrong-host.key
+Đã tạo chứng chỉ: C:\Users\DELL\AppData\Local\Temp\tmpwpiz0y9i\wrong-host.crt
 SAN DNS: wrong.example
 SAN IP: (không có)
 Chỉ sử dụng cho môi trường phát triển.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59791
-Kết nối từ ('127.0.0.1', 59792) bị đóng: [SSL: SSLV3_ALERT_BAD_CERTIFICATE] sslv3 alert bad certificate (_ssl.c:1081)
-Client ngắt kết nối: ('127.0.0.1', 59792)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56706
+Kết nối từ ('127.0.0.1', 56707) bị đóng: [SSL: SSLV3_ALERT_BAD_CERTIFICATE] sslv3 alert bad certificate (_ssl.c:1081)
+Client ngắt kết nối: ('127.0.0.1', 56707)
 Relay Server đã dừng.
 Relay Server đã dừng.
-Relay Server TLS đang lắng nghe tại 127.0.0.1:59794
-Kết nối từ ('127.0.0.1', 59795) bị đóng: [SSL: TLSV1_ALERT_UNKNOWN_CA] tlsv1 alert unknown ca (_ssl.c:1081)
-Client ngắt kết nối: ('127.0.0.1', 59795)
+Relay Server TLS đang lắng nghe tại 127.0.0.1:56709
+Kết nối từ ('127.0.0.1', 56710) bị đóng: [WinError 10054] An existing connection was forcibly closed by the remote host
+Client ngắt kết nối: ('127.0.0.1', 56710)
 Relay Server đã dừng.
 Relay Server đã dừng.
